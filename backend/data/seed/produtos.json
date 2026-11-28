@@ -29,7 +29,6 @@
     ],
     "linha": "L1",
     "categoria": "Convencional",
-    "codigo_comercial": "BC-100",
     "descricao_detalhada": "Bicicleta urbana de quadro em alumínio para o dia a dia."
   },
   {
@@ -62,7 +61,6 @@
     ],
     "linha": "L1",
     "categoria": "Convencional",
-    "codigo_comercial": "BC-200",
     "descricao_detalhada": "Bicicleta de passeio aro 26 com quadro de aço, para uso casual."
   },
   {
@@ -95,7 +93,6 @@
     ],
     "linha": "L2",
     "categoria": "Profissional",
-    "codigo_comercial": "BP-300",
     "descricao_detalhada": "Bicicleta de estrada em carbono, leve e aerodinâmica, para competição."
   },
   {
@@ -128,7 +125,6 @@
     ],
     "linha": "L2",
     "categoria": "Profissional",
-    "codigo_comercial": "BP-400",
     "descricao_detalhada": "Mountain bike aro 29 com quadro de alumínio e suspensão dianteira."
   },
   {
@@ -161,7 +157,6 @@
     ],
     "linha": "L3",
     "categoria": "Triciclo",
-    "codigo_comercial": "TR-500",
     "descricao_detalhada": "Triciclo de carga com cesto e estrutura reforçada em aço."
   }
 ]

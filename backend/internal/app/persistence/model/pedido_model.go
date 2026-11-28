@@ -7,9 +7,16 @@ import (
 )
 
 const (
-	PrioridadeAlta  = "alta"
-	PrioridadeMedia = "media"
-	PrioridadeBaixa = "baixa"
+	PrioridadeAlta   = "alta"
+	PrioridadeNormal = "normal"
+	PrioridadeBaixa  = "baixa"
+)
+
+const (
+	PedidoPendente   = "pendente"
+	PedidoEmProducao = "em_producao"
+	PedidoAtendido   = "atendido"
+	PedidoCancelado  = "cancelado"
 )
 
 type Pedido struct {
@@ -17,7 +24,7 @@ type Pedido struct {
 	Cliente       string
 	ProdutoCodigo string
 	Produto       Produto
-	Quantidade    int16
+	Quantidade    int16 `gorm:"check:chk_pedido_quantidade,quantidade >= 1"`
 	DataPedido    time.Time
 	DataEntrega   time.Time
 	Prioridade    string

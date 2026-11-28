@@ -7,7 +7,7 @@ import (
 )
 
 type OrdemProducao struct {
-	Numero               string `gorm:"primaryKey"`
+	Numero               string `gorm:"primaryKey" json:"numero"`
 	LinhaCodigo          string
 	LinhaProducao        LinhaProducao `gorm:"foreignKey:LinhaCodigo"`
 	ProdutoCodigo        string
@@ -16,8 +16,9 @@ type OrdemProducao struct {
 	Pedido               *Pedido
 	Prioridade           string
 	SequenciaProgramacao int16
-	QuantidadePlanejada  int16
-	QuantidadeProduzida  *int16
+	QuantidadePlanejada  int16 `gorm:"check:chk_ordem_qtd_planejada,quantidade_planejada >= 1"`
+	QuantidadeProduzida  int16 `gorm:"default:0;check:chk_ordem_qtd_produzida,quantidade_produzida >= 0"`
+	QuantidadeRefugada   int16 `gorm:"default:0;check:chk_ordem_qtd_refugada,quantidade_refugada >= 0"`
 	DataEmissao          time.Time
 	DataInicioPrevista   time.Time
 	DataFimPrevista      time.Time
