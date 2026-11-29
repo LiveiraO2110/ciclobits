@@ -15,5 +15,6 @@ type Produto struct {
 func NewProduto(db *gorm.DB) *Produto {
 	repo := repository.NewProdutoRepository(db)
 	listar := usecase.NewListarProdutos(repo)
-	return &Produto{Controller: controller.NewProdutoController(listar)}
+	buscar_codigo := usecase.NewBuscarPorCodigo(repo)
+	return &Produto{Controller: controller.NewProdutoController(listar, buscar_codigo)}
 }

@@ -26,8 +26,6 @@ func (r *ProdutoRepository) Listar() (
 ) {
 	var produtos []model.Produto
 
-	// Associações não são carregadas automaticamente pelo GORM: sem Preload,
-	// Roteiro viria sempre vazio.
 	err := r.db.
 		Preload("Roteiro", func(db *gorm.DB) *gorm.DB {
 			return db.Order("sequencia ASC")
@@ -35,4 +33,24 @@ func (r *ProdutoRepository) Listar() (
 		Find(&produtos).Error
 
 	return produtos, err
+}
+
+func (r *ProdutoRepository) BuscarPorCodigo(codigo string) (
+	model.Produto,
+	error,
+) {
+	var produto model.Produto
+
+	err := r.db.
+		Preload("Roteiro", func(db *gorm.DB) *gorm.DB {
+			return db.Order("sequencia ASC")
+		}).
+		Where("codigo = ?", codigo).
+		First(&produto).Error
+
+	if err != nil {
+		return model.Produto{}, err
+	}
+
+	return produto, nil
 }

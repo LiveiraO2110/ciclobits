@@ -10,11 +10,15 @@ import (
 )
 
 type ProdutoController struct {
-	listar *usecase.ListarProdutos
+	listar        *usecase.ListarProdutos
+	buscar_codigo *usecase.BuscarPorCodigo
 }
 
-func NewProdutoController(listar *usecase.ListarProdutos) *ProdutoController {
-	return &ProdutoController{listar: listar}
+func NewProdutoController(
+	listar *usecase.ListarProdutos,
+	buscar_codigo *usecase.BuscarPorCodigo,
+) *ProdutoController {
+	return &ProdutoController{listar: listar, buscar_codigo: buscar_codigo}
 }
 
 func (pc *ProdutoController) Listar(c *gin.Context) {
@@ -22,7 +26,7 @@ func (pc *ProdutoController) Listar(c *gin.Context) {
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
-			"erro": "Erro ao listar produtos",
+			"erro": err.Error(),
 		})
 		return
 	}
@@ -34,4 +38,17 @@ func (pc *ProdutoController) Listar(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, produtosDTO)
+}
+
+func (pc *ProdutoController) BuscarId(c *gin.Context) {
+	produto, err := pc.buscar_codigo.Buscar(c.Param("codigo"))
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"erro": err.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, mapper.ToProdutoDTO(produto))
 }
