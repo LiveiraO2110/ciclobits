@@ -1,9 +1,19 @@
 package modules
 
-import "gorm.io/gorm"
+import (
+	"ciclobits/internal/app/controller"
+	"ciclobits/internal/app/persistence/repository"
+	usecase "ciclobits/internal/app/use_case/produto"
 
-type Produto struct{}
+	"gorm.io/gorm"
+)
+
+type Produto struct {
+	Controller *controller.ProdutoController
+}
 
 func NewProduto(db *gorm.DB) *Produto {
-	return &Produto{}
+	repo := repository.NewProdutoRepository(db)
+	listar := usecase.NewListarProdutos(repo)
+	return &Produto{Controller: controller.NewProdutoController(listar)}
 }
