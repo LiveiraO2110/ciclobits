@@ -1,6 +1,7 @@
 package mapper
 
 import (
+	"ciclobits/internal/app/dto"
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/model"
 )
@@ -45,8 +46,30 @@ func ToProdutoEntity(m model.Produto) entity.ProdutoEntity {
 	return p
 }
 
-// produtoEntityDaFK usa o produto completo se a associação foi carregada;
-// senão devolve só o código.
+func ToProdutoDTO(p entity.ProdutoEntity) dto.ProdutoDTO {
+	d := dto.ProdutoDTO{
+		Codigo:             p.Codigo,
+		Descricao:          p.Descricao,
+		UnidadeMedida:      p.UnidadeMedida,
+		LoteMinimo:         p.LoteMinimo,
+		Ativo:              p.Ativo,
+		Roteiro:            make([]dto.RoteiroDTO, 0, len(p.Roteiro)),
+		Categoria:          p.Categoria,
+		DescricaoDetalhada: p.DescricaoDetalhada,
+	}
+
+	if p.LinhaProducao != nil {
+		d.Linha = &p.LinhaProducao.Codigo
+	}
+
+	for _, roteiro := range p.Roteiro {
+		d.Roteiro = append(d.Roteiro, ToRoteiroDTO(roteiro))
+		d.TempoTotalMin += roteiro.TempoUnitarioMin
+	}
+
+	return d
+}
+
 func produtoEntityDaFK(codigo string, m model.Produto) entity.ProdutoEntity {
 	if m.Codigo != "" {
 		return ToProdutoEntity(m)

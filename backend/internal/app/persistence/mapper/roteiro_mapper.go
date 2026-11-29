@@ -1,6 +1,7 @@
 package mapper
 
 import (
+	"ciclobits/internal/app/dto"
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/model"
 )
@@ -26,5 +27,13 @@ func ToRoteiroEntity(m model.RoteiroEtapa) entity.RoteiroEntity {
 		Sequencia:        m.Sequencia,
 		Recurso:          recurso,
 		TempoUnitarioMin: m.TempoUnitarioMin,
+	}
+}
+
+func ToRoteiroDTO(r entity.RoteiroEntity) dto.RoteiroDTO {
+	return dto.RoteiroDTO{
+		Sequencia:        int16(r.Sequencia),
+		Recurso:          r.Recurso.Codigo,
+		TempoUnitarioMin: r.TempoUnitarioMin,
 	}
 }

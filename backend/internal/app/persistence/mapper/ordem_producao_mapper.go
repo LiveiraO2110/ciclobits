@@ -1,6 +1,7 @@
 package mapper
 
 import (
+	"ciclobits/internal/app/dto"
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/model"
 )
@@ -61,4 +62,44 @@ func ToOrdemProducaoEntity(m model.OrdemProducao) entity.OrdemProducaoEntity {
 		}
 	}
 	return e
+}
+
+func ToOrdemProducaoDTO(o entity.OrdemProducaoEntity) dto.OrdemProducaoDTO {
+	d := dto.OrdemProducaoDTO{
+		Numero:               o.Numero,
+		Produto:              o.Produto.Codigo,
+		ProdutoDescricao:     o.Produto.Descricao,
+		Prioridade:           o.Prioridade,
+		Linha:                o.LinhaProducao.Codigo,
+		SequenciaProgramacao: o.SequenciaProgramacao,
+		QuantidadePlanejada:  o.QuantidadePlanejada,
+		QuantidadeProduzida:  o.QuantidadeProduzida,
+		QuantidadeRefugada:   o.QuantidadeRefugada,
+		DataEmissao:          formatarData(o.DataEmissao),
+		DataInicioPrevista:   formatarData(o.DataInicioPrevista),
+		DataFimPrevista:      formatarData(o.DataFimPrevista),
+		DataConclusao:        formatarDataOpcional(o.DataConclusao),
+		Status:               o.Status,
+		Observacao:           o.Observacao,
+	}
+
+	if o.Pedido != nil {
+		numero := o.Pedido.Numero
+		d.Pedido = &numero
+		// Cliente e data de entrega só existem se o pedido foi carregado (Preload).
+		if o.Pedido.Cliente != "" {
+			cliente := o.Pedido.Cliente
+			d.Cliente = &cliente
+			d.DataEntregaPedido = formatarDataOpcional(&o.Pedido.DataEntrega)
+		}
+	}
+
+	if restante := o.QuantidadePlanejada - o.QuantidadeProduzida; restante > 0 {
+		d.QuantidadeRestante = restante
+	}
+	if o.QuantidadePlanejada > 0 {
+		d.PercentualProduzido = min(int(o.QuantidadeProduzida)*100/int(o.QuantidadePlanejada), 100)
+	}
+
+	return d
 }

@@ -1,6 +1,7 @@
 package mapper
 
 import (
+	"ciclobits/internal/app/dto"
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/model"
 )
@@ -30,4 +31,14 @@ func materialEntityDaFK(codigo string, m model.Material) entity.MaterialEntity {
 		return ToMaterialEntity(m)
 	}
 	return entity.MaterialEntity{Codigo: codigo}
+}
+
+func ToMaterialDTO(m entity.MaterialEntity) dto.MaterialDTO {
+	return dto.MaterialDTO{
+		Codigo:             m.Codigo,
+		Descricao:          m.Descricao,
+		Tipo:               m.Tipo,
+		UnidadeMedida:      m.UnidadeMedida,
+		PrazoReposicaoDias: m.PrazoReposicaoDias,
+	}
 }

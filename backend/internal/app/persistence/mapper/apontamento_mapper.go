@@ -1,6 +1,7 @@
 package mapper
 
 import (
+	"ciclobits/internal/app/dto"
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/model"
 )
@@ -22,5 +23,15 @@ func ToApontamentoEntity(m model.Apontamento) entity.ApontamentoEntity {
 		Data:                m.Data,
 		QuantidadeProduzida: m.QuantidadeProduzida,
 		QuantidadeRefugada:  m.QuantidadeRefugada,
+	}
+}
+
+func ToApontamentoDTO(a entity.ApontamentoEntity) dto.ApontamentoDTO {
+	return dto.ApontamentoDTO{
+		ID:                  a.ID,
+		Ordem:               a.OrdemProducaoNumero,
+		Data:                formatarData(a.Data),
+		QuantidadeProduzida: a.QuantidadeProduzida,
+		QuantidadeRefugada:  a.QuantidadeRefugada,
 	}
 }

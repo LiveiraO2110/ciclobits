@@ -1,6 +1,7 @@
 package mapper
 
 import (
+	"ciclobits/internal/app/dto"
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/model"
 )
@@ -42,4 +43,13 @@ func linhaCodigoOpcional(l *entity.LinhaProducaoEntity) *string {
 	}
 	codigo := l.Codigo
 	return &codigo
+}
+
+func ToLinhaProducaoDTO(l entity.LinhaProducaoEntity) dto.LinhaProducaoDTO {
+	return dto.LinhaProducaoDTO{
+		Codigo:          l.Codigo,
+		Nome:            l.Nome,
+		Responsavel:     l.Responsavel,
+		CapacidadeUnDia: l.CapacidadeUnDia,
+	}
 }

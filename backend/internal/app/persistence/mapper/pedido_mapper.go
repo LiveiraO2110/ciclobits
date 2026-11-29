@@ -1,6 +1,7 @@
 package mapper
 
 import (
+	"ciclobits/internal/app/dto"
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/model"
 )
@@ -28,5 +29,19 @@ func ToPedidoEntity(m model.Pedido) entity.PedidoEntity {
 		DataEntrega: m.DataEntrega,
 		Prioridade:  m.Prioridade,
 		Status:      m.Status,
+	}
+}
+
+func ToPedidoDTO(p entity.PedidoEntity) dto.PedidoDTO {
+	return dto.PedidoDTO{
+		Numero:           p.Numero,
+		Cliente:          p.Cliente,
+		Produto:          p.Produto.Codigo,
+		ProdutoDescricao: p.Produto.Descricao,
+		Quantidade:       p.Quantidade,
+		DataPedido:       formatarData(p.DataPedido),
+		DataEntrega:      formatarData(p.DataEntrega),
+		Prioridade:       p.Prioridade,
+		Status:           p.Status,
 	}
 }

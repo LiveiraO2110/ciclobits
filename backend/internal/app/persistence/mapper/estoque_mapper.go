@@ -1,6 +1,7 @@
 package mapper
 
 import (
+	"ciclobits/internal/app/dto"
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/model"
 )
@@ -24,5 +25,17 @@ func ToEstoqueEntity(m model.Estoque) entity.EstoqueEntity {
 		QuantidadeReservada:  m.QuantidadeReservada,
 		EstoqueMinimo:        m.EstoqueMinimo,
 		DataAtualizacao:      m.DataAtualizacao,
+	}
+}
+
+func ToEstoqueDTO(e entity.EstoqueEntity) dto.EstoqueDTO {
+	return dto.EstoqueDTO{
+		Material:             e.Material.Codigo,
+		Descricao:            e.Material.Descricao,
+		QuantidadeDisponivel: e.QuantidadeDisponivel,
+		QuantidadeReservada:  e.QuantidadeReservada,
+		EstoqueMinimo:        e.EstoqueMinimo,
+		DataAtualizacao:      formatarData(e.DataAtualizacao),
+		SaldoLivre:           e.QuantidadeDisponivel - e.QuantidadeReservada,
 	}
 }
