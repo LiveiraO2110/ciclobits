@@ -1,9 +1,20 @@
 package modules
 
-import "gorm.io/gorm"
+import (
+	"ciclobits/internal/app/persistence/repository"
+	usecase "ciclobits/internal/app/use_case/material"
 
-type Material struct{}
+	"gorm.io/gorm"
+)
+
+type Material struct {
+	Listar *usecase.ListarMateriais
+}
 
 func NewMaterial(db *gorm.DB) *Material {
-	return &Material{}
+	repo := repository.NewMaterialRepository(db)
+
+	return &Material{
+		Listar: usecase.NewListarMateriais(repo),
+	}
 }

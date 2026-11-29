@@ -1,9 +1,20 @@
 package modules
 
-import "gorm.io/gorm"
+import (
+	"ciclobits/internal/app/persistence/repository"
+	usecase "ciclobits/internal/app/use_case/recurso"
 
-type Recurso struct{}
+	"gorm.io/gorm"
+)
+
+type Recurso struct {
+	Listar *usecase.ListarRecursos
+}
 
 func NewRecurso(db *gorm.DB) *Recurso {
-	return &Recurso{}
+	repo := repository.NewRecursoRepository(db)
+
+	return &Recurso{
+		Listar: usecase.NewListarRecursos(repo),
+	}
 }

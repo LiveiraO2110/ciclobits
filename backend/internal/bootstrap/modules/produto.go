@@ -9,12 +9,21 @@ import (
 )
 
 type Produto struct {
-	Controller *controller.ProdutoController
+	Controller      *controller.ProdutoController
+	SimularProducao *usecase.SimularProducao
 }
 
 func NewProduto(db *gorm.DB) *Produto {
 	repo := repository.NewProdutoRepository(db)
+	estruturaRepo := repository.NewEstruturaProdutoRepository(db)
+	estoqueRepo := repository.NewEstoqueRepository(db)
+
 	listar := usecase.NewListarProdutos(repo)
 	buscar_codigo := usecase.NewBuscarPorCodigo(repo)
-	return &Produto{Controller: controller.NewProdutoController(listar, buscar_codigo)}
+	simular := usecase.NewSimularProducao(repo, estruturaRepo, estoqueRepo)
+
+	return &Produto{
+		Controller:      controller.NewProdutoController(listar, buscar_codigo),
+		SimularProducao: simular,
+	}
 }

@@ -14,6 +14,10 @@ type App struct {
 	Recurso          *modules.Recurso
 	OrdensProducao   *modules.OrdensProducao
 	EstruturaProduto *modules.EstruturaProduto
+	LinhaProducao    *modules.LinhaProducao
+	Necessidade      *modules.Necessidade
+	Dashboard        *modules.Dashboard
+	Administracao    *modules.Administracao
 }
 
 func BuiltApp(db *gorm.DB) *App {
@@ -25,6 +29,10 @@ func BuiltApp(db *gorm.DB) *App {
 	recurso := modules.NewRecurso(db)
 	ordens_producao := modules.NewOrdensProducao(db)
 	estrutura_produto := modules.NewEstruturaProduto(db)
+	linha_producao := modules.NewLinhaProducao(db)
+	necessidade := modules.NewNecessidade(db)
+	dashboard := modules.NewDashboard(db)
+	administracao := modules.NewAdministracao(db)
 
 	return &App{
 		Estoque:          estoque,
@@ -34,5 +42,9 @@ func BuiltApp(db *gorm.DB) *App {
 		Recurso:          recurso,
 		OrdensProducao:   ordens_producao,
 		EstruturaProduto: estrutura_produto,
+		LinhaProducao:    linha_producao,
+		Necessidade:      necessidade,
+		Dashboard:        dashboard,
+		Administracao:    administracao,
 	}
 }

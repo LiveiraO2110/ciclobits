@@ -1,9 +1,23 @@
 package modules
 
-import "gorm.io/gorm"
+import (
+	"ciclobits/internal/app/persistence/repository"
+	usecase "ciclobits/internal/app/use_case/estoque"
 
-type Estoque struct{}
+	"gorm.io/gorm"
+)
+
+type Estoque struct {
+	Listar           *usecase.ListarEstoque
+	RegistrarEntrada *usecase.RegistrarEntradaEstoque
+}
 
 func NewEstoque(db *gorm.DB) *Estoque {
-	return &Estoque{}
+	repo := repository.NewEstoqueRepository(db)
+	materialRepo := repository.NewMaterialRepository(db)
+
+	return &Estoque{
+		Listar:           usecase.NewListarEstoque(repo),
+		RegistrarEntrada: usecase.NewRegistrarEntradaEstoque(repo, materialRepo),
+	}
 }
