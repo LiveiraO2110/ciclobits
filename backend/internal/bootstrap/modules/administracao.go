@@ -1,17 +1,20 @@
 package modules
 
 import (
+	"ciclobits/internal/app/controller"
 	usecase "ciclobits/internal/app/use_case/administracao"
 
 	"gorm.io/gorm"
 )
 
 type Administracao struct {
-	RestaurarDados *usecase.RestaurarDados
+	Controller *controller.AdministracaoController
 }
 
 func NewAdministracao(db *gorm.DB) *Administracao {
 	return &Administracao{
-		RestaurarDados: usecase.NewRestaurarDados(db),
+		Controller: controller.NewAdministracaoController(
+			usecase.NewRestaurarDados(db),
+		),
 	}
 }

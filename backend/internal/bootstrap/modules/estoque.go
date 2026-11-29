@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"ciclobits/internal/app/controller"
 	"ciclobits/internal/app/persistence/repository"
 	usecase "ciclobits/internal/app/use_case/estoque"
 
@@ -8,8 +9,7 @@ import (
 )
 
 type Estoque struct {
-	Listar           *usecase.ListarEstoque
-	RegistrarEntrada *usecase.RegistrarEntradaEstoque
+	Controller *controller.EstoqueController
 }
 
 func NewEstoque(db *gorm.DB) *Estoque {
@@ -17,7 +17,9 @@ func NewEstoque(db *gorm.DB) *Estoque {
 	materialRepo := repository.NewMaterialRepository(db)
 
 	return &Estoque{
-		Listar:           usecase.NewListarEstoque(repo),
-		RegistrarEntrada: usecase.NewRegistrarEntradaEstoque(repo, materialRepo),
+		Controller: controller.NewEstoqueController(
+			usecase.NewListarEstoque(repo),
+			usecase.NewRegistrarEntradaEstoque(repo, materialRepo),
+		),
 	}
 }

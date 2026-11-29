@@ -12,13 +12,15 @@ import (
 type ProdutoController struct {
 	listar        *usecase.ListarProdutos
 	buscar_codigo *usecase.BuscarPorCodigo
+	simular       *usecase.SimularProducao
 }
 
 func NewProdutoController(
 	listar *usecase.ListarProdutos,
 	buscar_codigo *usecase.BuscarPorCodigo,
+	simular *usecase.SimularProducao,
 ) *ProdutoController {
-	return &ProdutoController{listar: listar, buscar_codigo: buscar_codigo}
+	return &ProdutoController{listar: listar, buscar_codigo: buscar_codigo, simular: simular}
 }
 
 func (pc *ProdutoController) Listar(c *gin.Context) {

@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"ciclobits/internal/app/controller"
 	"ciclobits/internal/app/persistence/repository"
 	usecase "ciclobits/internal/app/use_case/material"
 
@@ -8,13 +9,15 @@ import (
 )
 
 type Material struct {
-	Listar *usecase.ListarMateriais
+	Controller *controller.MaterialController
 }
 
 func NewMaterial(db *gorm.DB) *Material {
 	repo := repository.NewMaterialRepository(db)
 
 	return &Material{
-		Listar: usecase.NewListarMateriais(repo),
+		Controller: controller.NewMaterialController(
+			usecase.NewListarMateriais(repo),
+		),
 	}
 }

@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"ciclobits/internal/app/controller"
 	"ciclobits/internal/app/persistence/repository"
 	usecase "ciclobits/internal/app/use_case/ordem_producao"
 
@@ -8,12 +9,7 @@ import (
 )
 
 type OrdensProducao struct {
-	Listar               *usecase.ListarOrdens
-	Criar                *usecase.CriarOrdem
-	Obter                *usecase.ObterOrdem
-	Editar               *usecase.EditarOrdem
-	ListarApontamentos   *usecase.ListarApontamentos
-	RegistrarApontamento *usecase.RegistrarApontamento
+	Controller *controller.OrdemProducaoController
 }
 
 func NewOrdensProducao(db *gorm.DB) *OrdensProducao {
@@ -24,11 +20,13 @@ func NewOrdensProducao(db *gorm.DB) *OrdensProducao {
 	linhaRepo := repository.NewLinhaProducaoRepository(db)
 
 	return &OrdensProducao{
-		Listar:               usecase.NewListarOrdens(repo),
-		Criar:                usecase.NewCriarOrdem(repo, pedidoRepo, produtoRepo, linhaRepo),
-		Obter:                usecase.NewObterOrdem(repo),
-		Editar:               usecase.NewEditarOrdem(repo, linhaRepo),
-		ListarApontamentos:   usecase.NewListarApontamentos(apontamentoRepo, repo),
-		RegistrarApontamento: usecase.NewRegistrarApontamento(apontamentoRepo, repo),
+		Controller: controller.NewOrdemProducaoController(
+			usecase.NewListarOrdens(repo),
+			usecase.NewCriarOrdem(repo, pedidoRepo, produtoRepo, linhaRepo),
+			usecase.NewObterOrdem(repo),
+			usecase.NewEditarOrdem(repo, linhaRepo),
+			usecase.NewListarApontamentos(apontamentoRepo, repo),
+			usecase.NewRegistrarApontamento(apontamentoRepo, repo),
+		),
 	}
 }

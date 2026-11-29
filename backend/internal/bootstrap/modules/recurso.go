@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"ciclobits/internal/app/controller"
 	"ciclobits/internal/app/persistence/repository"
 	usecase "ciclobits/internal/app/use_case/recurso"
 
@@ -8,13 +9,15 @@ import (
 )
 
 type Recurso struct {
-	Listar *usecase.ListarRecursos
+	Controller *controller.RecursoController
 }
 
 func NewRecurso(db *gorm.DB) *Recurso {
 	repo := repository.NewRecursoRepository(db)
 
 	return &Recurso{
-		Listar: usecase.NewListarRecursos(repo),
+		Controller: controller.NewRecursoController(
+			usecase.NewListarRecursos(repo),
+		),
 	}
 }

@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"ciclobits/internal/app/controller"
 	"ciclobits/internal/app/persistence/repository"
 	usecase "ciclobits/internal/app/use_case/necessidade"
 
@@ -8,7 +9,7 @@ import (
 )
 
 type Necessidade struct {
-	Calcular *usecase.CalcularNecessidades
+	Controller *controller.NecessidadeController
 }
 
 func NewNecessidade(db *gorm.DB) *Necessidade {
@@ -18,6 +19,8 @@ func NewNecessidade(db *gorm.DB) *Necessidade {
 	ordemRepo := repository.NewOrdemProducaoRepository(db)
 
 	return &Necessidade{
-		Calcular: usecase.NewCalcularNecessidades(pedidoRepo, estruturaRepo, estoqueRepo, ordemRepo),
+		Controller: controller.NewNecessidadeController(
+			usecase.NewCalcularNecessidades(pedidoRepo, estruturaRepo, estoqueRepo, ordemRepo),
+		),
 	}
 }

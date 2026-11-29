@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"ciclobits/internal/app/controller"
 	"ciclobits/internal/app/persistence/repository"
 	usecase "ciclobits/internal/app/use_case/dashboard"
 
@@ -8,7 +9,7 @@ import (
 )
 
 type Dashboard struct {
-	Obter *usecase.ObterDashboard
+	Controller *controller.DashboardController
 }
 
 func NewDashboard(db *gorm.DB) *Dashboard {
@@ -18,6 +19,8 @@ func NewDashboard(db *gorm.DB) *Dashboard {
 	linhaRepo := repository.NewLinhaProducaoRepository(db)
 
 	return &Dashboard{
-		Obter: usecase.NewObterDashboard(pedidoRepo, ordemRepo, estoqueRepo, linhaRepo),
+		Controller: controller.NewDashboardController(
+			usecase.NewObterDashboard(pedidoRepo, ordemRepo, estoqueRepo, linhaRepo),
+		),
 	}
 }

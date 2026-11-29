@@ -12,6 +12,11 @@ func InitRoutes(app *bootstrap.App, r *gin.Engine) {
 
 	//Vamos definir as rotas na hora de criar o contrato
 	api.GET("/ping", func(c *gin.Context) { c.JSON(200, gin.H{"message": "pong"}) })
+
+	// --- Produtos --- //
 	api.GET("/produtos", app.Produto.Controller.Listar)
 	api.GET("/produtos/:codigo", app.Produto.Controller.BuscarId)
+
+	// --- Pedidos --- //
+
 }

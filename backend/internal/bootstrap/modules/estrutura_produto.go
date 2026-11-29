@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"ciclobits/internal/app/controller"
 	"ciclobits/internal/app/persistence/repository"
 	usecase "ciclobits/internal/app/use_case/produto"
 
@@ -8,7 +9,7 @@ import (
 )
 
 type EstruturaProduto struct {
-	ObterEstrutura *usecase.ObterEstruturaProduto
+	Controller *controller.EstruturaProdutoController
 }
 
 func NewEstruturaProduto(db *gorm.DB) *EstruturaProduto {
@@ -16,6 +17,8 @@ func NewEstruturaProduto(db *gorm.DB) *EstruturaProduto {
 	repo := repository.NewEstruturaProdutoRepository(db)
 
 	return &EstruturaProduto{
-		ObterEstrutura: usecase.NewObterEstruturaProduto(produtoRepo, repo),
+		Controller: controller.NewEstruturaProdutoController(
+			usecase.NewObterEstruturaProduto(produtoRepo, repo),
+		),
 	}
 }

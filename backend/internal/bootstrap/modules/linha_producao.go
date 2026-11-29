@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"ciclobits/internal/app/controller"
 	"ciclobits/internal/app/persistence/repository"
 	usecase "ciclobits/internal/app/use_case/linha_producao"
 
@@ -8,15 +9,16 @@ import (
 )
 
 type LinhaProducao struct {
-	Listar *usecase.ListarLinhas
-	Obter  *usecase.ObterLinha
+	Controller *controller.LinhaProducaoController
 }
 
 func NewLinhaProducao(db *gorm.DB) *LinhaProducao {
 	repo := repository.NewLinhaProducaoRepository(db)
 
 	return &LinhaProducao{
-		Listar: usecase.NewListarLinhas(repo),
-		Obter:  usecase.NewObterLinha(repo),
+		Controller: controller.NewLinhaProducaoController(
+			usecase.NewListarLinhas(repo),
+			usecase.NewObterLinha(repo),
+		),
 	}
 }

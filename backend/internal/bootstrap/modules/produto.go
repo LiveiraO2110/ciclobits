@@ -9,8 +9,7 @@ import (
 )
 
 type Produto struct {
-	Controller      *controller.ProdutoController
-	SimularProducao *usecase.SimularProducao
+	Controller *controller.ProdutoController
 }
 
 func NewProduto(db *gorm.DB) *Produto {
@@ -23,7 +22,6 @@ func NewProduto(db *gorm.DB) *Produto {
 	simular := usecase.NewSimularProducao(repo, estruturaRepo, estoqueRepo)
 
 	return &Produto{
-		Controller:      controller.NewProdutoController(listar, buscar_codigo),
-		SimularProducao: simular,
+		Controller: controller.NewProdutoController(listar, buscar_codigo, simular),
 	}
 }

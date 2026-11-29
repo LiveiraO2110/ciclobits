@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"ciclobits/internal/app/controller"
 	"ciclobits/internal/app/persistence/repository"
 	usecase "ciclobits/internal/app/use_case/pedido"
 
@@ -8,9 +9,7 @@ import (
 )
 
 type Pedido struct {
-	Listar *usecase.ListarPedidos
-	Criar  *usecase.CriarPedido
-	Obter  *usecase.ObterPedido
+	Controller *controller.PedidoController
 }
 
 func NewPedido(db *gorm.DB) *Pedido {
@@ -18,8 +17,10 @@ func NewPedido(db *gorm.DB) *Pedido {
 	produtoRepo := repository.NewProdutoRepository(db)
 
 	return &Pedido{
-		Listar: usecase.NewListarPedidos(repo),
-		Criar:  usecase.NewCriarPedido(repo, produtoRepo),
-		Obter:  usecase.NewObterPedido(repo),
+		Controller: controller.NewPedidoController(
+			usecase.NewListarPedidos(repo),
+			usecase.NewCriarPedido(repo, produtoRepo),
+			usecase.NewObterPedido(repo),
+		),
 	}
 }
