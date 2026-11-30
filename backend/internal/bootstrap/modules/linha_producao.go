@@ -14,11 +14,13 @@ type LinhaProducao struct {
 
 func NewLinhaProducao(db *gorm.DB) *LinhaProducao {
 	repo := repository.NewLinhaProducaoRepository(db)
+	recursoRepo := repository.NewRecursoRepository(db)
+	cenario := novoCarregadorCenario(db)
 
 	return &LinhaProducao{
 		Controller: controller.NewLinhaProducaoController(
-			usecase.NewListarLinhas(repo),
-			usecase.NewObterLinha(repo),
+			usecase.NewListarLinhas(repo, recursoRepo, cenario),
+			usecase.NewObterLinha(repo, recursoRepo, cenario),
 		),
 	}
 }

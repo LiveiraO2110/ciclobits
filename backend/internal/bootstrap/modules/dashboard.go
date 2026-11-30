@@ -13,14 +13,11 @@ type Dashboard struct {
 }
 
 func NewDashboard(db *gorm.DB) *Dashboard {
-	pedidoRepo := repository.NewPedidoRepository(db)
-	ordemRepo := repository.NewOrdemProducaoRepository(db)
-	estoqueRepo := repository.NewEstoqueRepository(db)
 	linhaRepo := repository.NewLinhaProducaoRepository(db)
 
 	return &Dashboard{
 		Controller: controller.NewDashboardController(
-			usecase.NewObterDashboard(pedidoRepo, ordemRepo, estoqueRepo, linhaRepo),
+			usecase.NewObterDashboard(linhaRepo, novoCarregadorCenario(db)),
 		),
 	}
 }

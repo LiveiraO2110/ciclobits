@@ -81,6 +81,9 @@ func ToOrdemProducaoDTO(o entity.OrdemProducaoEntity) dto.OrdemProducaoDTO {
 		DataConclusao:        formatarDataOpcional(o.DataConclusao),
 		Status:               o.Status,
 		Observacao:           o.Observacao,
+		Atrasada:             o.Atrasada,
+		DiasDeFolga:          o.DiasDeFolga,
+		AvisoMaterial:        o.AvisoMaterial,
 	}
 
 	if o.Pedido != nil {

@@ -53,3 +53,28 @@ func ToLinhaProducaoDTO(l entity.LinhaProducaoEntity) dto.LinhaProducaoDTO {
 		CapacidadeUnDia: l.CapacidadeUnDia,
 	}
 }
+
+func ToLinhaDetalheDTO(l entity.LinhaDetalheEntity) dto.LinhaDetalheDTO {
+	d := dto.LinhaDetalheDTO{
+		Codigo:            l.Linha.Codigo,
+		Nome:              l.Linha.Nome,
+		Responsavel:       l.Linha.Responsavel,
+		CapacidadeUnDia:   l.Linha.CapacidadeUnDia,
+		OrdensAtivas:      l.OrdensAtivas,
+		UnidadesRestantes: l.UnidadesRestantes,
+		CargaDias:         l.CargaDias,
+		Etapas:            make([]dto.EtapaLinhaDTO, 0, len(l.Etapas)),
+		Ordens:            make([]dto.OrdemProducaoDTO, 0, len(l.Ordens)),
+	}
+	for _, e := range l.Etapas {
+		d.Etapas = append(d.Etapas, dto.EtapaLinhaDTO{
+			Sequencia: e.Sequencia,
+			Recurso:   e.Recurso.Codigo,
+			Descricao: e.Recurso.Descricao,
+		})
+	}
+	for _, o := range l.Ordens {
+		d.Ordens = append(d.Ordens, ToOrdemProducaoDTO(o))
+	}
+	return d
+}
