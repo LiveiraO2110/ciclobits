@@ -16,7 +16,19 @@ func InitRoutes(app *bootstrap.App, r *gin.Engine) {
 	// --- Produtos --- //
 	api.GET("/produtos", app.Produto.Controller.Listar)
 	api.GET("/produtos/:codigo", app.Produto.Controller.BuscarId)
+	api.GET("/produtos/:codigo/estrutura", app.Produto.Controller.BuscarEstrutura)
+	// api.POST("/produtos/:codigo/simulacao", app.Produto.Controller)
 
 	// --- Pedidos --- //
 
+	// --- Estoque --- //
+
+	// --- Ordens de Produção --- //
+
+	// --- Linhas de Produção --- //
+
+	// --- Recurso --- //
+	api.GET("/recurso")
+
+	// --- Adminstração --- //
 }

@@ -20,8 +20,9 @@ func NewProduto(db *gorm.DB) *Produto {
 	listar := usecase.NewListarProdutos(repo)
 	buscar_codigo := usecase.NewBuscarPorCodigo(repo)
 	simular := usecase.NewSimularProducao(repo, estruturaRepo, estoqueRepo)
+	buscar_estrutura := usecase.NewObterEstruturaProduto(estruturaRepo)
 
 	return &Produto{
-		Controller: controller.NewProdutoController(listar, buscar_codigo, simular),
+		Controller: controller.NewProdutoController(listar, buscar_codigo, simular, buscar_estrutura),
 	}
 }
