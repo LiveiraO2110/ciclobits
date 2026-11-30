@@ -18,15 +18,16 @@ func NewOrdensProducao(db *gorm.DB) *OrdensProducao {
 	pedidoRepo := repository.NewPedidoRepository(db)
 	produtoRepo := repository.NewProdutoRepository(db)
 	linhaRepo := repository.NewLinhaProducaoRepository(db)
+	cenario := novoCarregadorCenario(db)
 
 	return &OrdensProducao{
 		Controller: controller.NewOrdemProducaoController(
-			usecase.NewListarOrdens(repo),
-			usecase.NewCriarOrdem(repo, pedidoRepo, produtoRepo, linhaRepo),
-			usecase.NewObterOrdem(repo),
-			usecase.NewEditarOrdem(repo, linhaRepo),
+			usecase.NewListarOrdens(repo, cenario),
+			usecase.NewCriarOrdem(repo, pedidoRepo, produtoRepo, linhaRepo, cenario),
+			usecase.NewObterOrdem(repo, cenario),
+			usecase.NewEditarOrdem(repo, linhaRepo, cenario),
 			usecase.NewListarApontamentos(apontamentoRepo, repo),
-			usecase.NewRegistrarApontamento(apontamentoRepo, repo),
+			usecase.NewRegistrarApontamento(apontamentoRepo, repo, cenario),
 		),
 	}
 }

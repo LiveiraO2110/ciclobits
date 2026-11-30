@@ -18,4 +18,9 @@ type OrdemProducaoEntity struct {
 	DataConclusao        *time.Time
 	Status               string
 	Observacao           *string
+
+	// Campos calculados pelo use case (não persistidos).
+	Atrasada      bool
+	DiasDeFolga   *int    // nil = ordem sem pedido
+	AvisoMaterial *string // nil = sem falta de material
 }

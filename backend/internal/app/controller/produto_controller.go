@@ -74,3 +74,25 @@ func (pc *ProdutoController) BuscarEstrutura(c *gin.Context) {
 
 	c.JSON(http.StatusOK, mapper.ToEstruturaProdutoDTO(estrutura))
 }
+
+// Simular atende POST /produtos/{codigo}/simulacao.
+func (pc *ProdutoController) Simular(c *gin.Context) {
+	var req dto.SimulacaoRequest
+	if !lerJSON(c, &req) {
+		return
+	}
+	v := campos{}
+	v.obrigatorio("quantidade", req.Quantidade != nil)
+	if err := v.erro(); err != nil {
+		responderErro(c, err)
+		return
+	}
+
+	simulacao, err := pc.simular.Simular(c.Param("codigo"), *req.Quantidade)
+	if err != nil {
+		responderErro(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, mapper.ToSimulacaoDTO(simulacao))
+}

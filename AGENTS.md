@@ -58,9 +58,15 @@ Cada módulo em `bootstrap/modules/` expõe apenas o campo `Controller` e está 
 
 ### Estado atual da implementação
 
-- Repositories, use cases e controllers de todas as operações do contrato já existem, mas a maioria é só esqueleto (struct + construtor `NewX`, sem métodos).
-- Implementados de ponta a ponta: `GET /produtos` e `GET /produtos/{codigo}` (além de `GET /ping`). Só essas rotas estão registradas em `routes.go`.
+- Repositories, use cases e controllers de todas as operações do contrato já existem; os não listados abaixo ainda são esqueleto (struct + construtor `NewX`, sem métodos).
+- Implementados de ponta a ponta: `/produtos` (listar, obter, estrutura, simulação), `/materiais`, `/dashboard`, `/linhas-producao/**` e `/ordens-producao/**` (inclui apontamentos). Rotas registradas em `routes.go`.
 - `RestaurarDados` recebe o `*gorm.DB` diretamente (sem repository), pois atua sobre todas as tabelas em uma transação.
+
+### Peças compartilhadas
+
+- `internal/app/erro`: erro de aplicação no formato do schema `Erro`. Use cases retornam `erro.RequisicaoInvalida` (400), `NaoEncontrado` (404), `Conflito` (409) ou `RegraDeNegocio` (422); o controller responde com `responderErro(c, err)` (`controller/resposta.go`). Qualquer outro erro vira 500.
+- `internal/app/use_case/regras`: regras usadas por mais de um use case — data de referência, necessidade de material, saldo livre, status/transições de ordem, carga da linha e o `Cenario` (pedidos + ordens + estrutura + estoque) que calcula `atrasada`, `dias_de_folga`, `aviso_material` e as faltas por pedido (reserva do saldo livre por prazo de entrega). Reutilize-o em `/necessidades` e `/pedidos`.
+- Data de referência: variável `DATA_REFERENCIA` (AAAA-MM-DD) no `.env`; se ausente, `2026-11-11` (data do seed). Nunca use `time.Now()` para regras de negócio.
 
 A modelagem do banco ainda **não está definida**: não documente tabelas/colunas aqui nem no README até a equipe fechar o modelo.
 

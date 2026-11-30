@@ -1,8 +1,8 @@
 package dto
 
 // OrdemProducaoDTO corresponde ao schema OrdemProducao. Os campos atrasada,
-// dias_de_folga e aviso_material dependem da data de referência e do estoque,
-// e ficam para o use case.
+// dias_de_folga e aviso_material são calculados pelo use case (dependem da data
+// de referência e do estoque) e chegam prontos na entity.
 type OrdemProducaoDTO struct {
 	Numero               string  `json:"numero"`
 	Produto              string  `json:"produto"`
@@ -24,4 +24,7 @@ type OrdemProducaoDTO struct {
 	Observacao           *string `json:"observacao"`
 	QuantidadeRestante   int16   `json:"quantidade_restante"`
 	PercentualProduzido  int     `json:"percentual_produzido"`
+	Atrasada             bool    `json:"atrasada"`
+	DiasDeFolga          *int    `json:"dias_de_folga"`
+	AvisoMaterial        *string `json:"aviso_material"`
 }
