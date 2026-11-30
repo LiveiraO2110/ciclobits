@@ -23,3 +23,14 @@ func (r *RecursoRepository) ListarPorLinha(linha string) ([]model.Recurso, error
 		Find(&recursos).Error
 	return recursos, err
 }
+
+func (r *RecursoRepository) Listar() (
+	[]model.Recurso,
+	error,
+) {
+	var recursos []model.Recurso
+
+	err := r.db.Find(&recursos).Error
+
+	return recursos, err
+}
