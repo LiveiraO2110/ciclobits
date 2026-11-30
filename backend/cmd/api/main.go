@@ -12,9 +12,9 @@ import (
 )
 
 func init() {
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Error ao carregar as variáveis de ambiente")
+	// O .env é opcional: sem ele, valem as variáveis do ambiente (ex.: Docker) e os padrões.
+	if err := godotenv.Load(); err != nil {
+		log.Println("arquivo .env não encontrado; usando variáveis de ambiente e valores padrão")
 	}
 }
 
