@@ -20,33 +20,60 @@ backend/
 ├── internal/
 │   ├── bootstrap/
 │   │   ├── app.go               # struct App com todos os módulos (injeção de dependência manual)
-│   │   └── modules/             # um arquivo por módulo; NewX(db) monta controller/use cases/repo
+│   │   └── modules/             # um arquivo por módulo; NewX(db) monta repos → use cases → controller
 │   ├── routes/routes.go         # rotas sob /api/v1
 │   ├── db/
 │   │   ├── database.go          # NewDb() a partir de DB_DSN
 │   │   └── migrations/up.go     # programa de migração (package main, ainda vazio)
 │   └── app/
-│       ├── controller/          # handlers HTTP (Gin)
-│       ├── use_case/            # regras de negócio (package usecase)
+│       ├── controller/          # handlers HTTP (Gin), um <nome>_controller.go por módulo
+│       ├── use_case/<modulo>/   # regras de negócio, um arquivo por caso de uso (package usecase)
+│       ├── dto/                 # structs de resposta JSON (<nome>_response.go)
 │       ├── entity/              # entidades de domínio
 │       └── persistence/
 │           ├── model/           # modelos GORM
-│           ├── mapper/          # conversão model <-> entity
-│           └── repository/      # acesso a dados
+│           ├── mapper/          # conversão model <-> entity e entity -> DTO
+│           └── repository/      # acesso a dados, um <nome>_repository.go por model
 └── data/seed/*.json             # carga inicial do banco
 docs/openapi.yaml                # contrato da API
 ```
+
+### Módulos
+
+Cada módulo em `bootstrap/modules/` expõe apenas o campo `Controller` e está registrado no `App`:
+
+| Módulo | Controller | Pasta de use cases | Rotas do contrato |
+|---|---|---|---|
+| `Produto` | `ProdutoController` | `produto` | `/produtos`, `/produtos/{codigo}`, `/produtos/{codigo}/simulacao` |
+| `EstruturaProduto` | `EstruturaProdutoController` | `produto` | `/produtos/{codigo}/estrutura` |
+| `Pedido` | `PedidoController` | `pedido` | `/pedidos`, `/pedidos/{numero}` |
+| `Material` | `MaterialController` | `material` | `/materiais` |
+| `Estoque` | `EstoqueController` | `estoque` | `/estoque`, `/estoque/{material}/entrada` |
+| `Necessidade` | `NecessidadeController` | `necessidade` | `/necessidades/calcular` |
+| `OrdensProducao` | `OrdemProducaoController` | `ordem_producao` | `/ordens-producao/**` (inclui apontamentos) |
+| `LinhaProducao` | `LinhaProducaoController` | `linha_producao` | `/linhas-producao`, `/linhas-producao/{codigo}` |
+| `Recurso` | `RecursoController` | `recurso` | `/recursos` |
+| `Dashboard` | `DashboardController` | `dashboard` | `/dashboard` |
+| `Administracao` | `AdministracaoController` | `administracao` | `/admin/restaurar-dados` |
+
+### Estado atual da implementação
+
+- Repositories, use cases e controllers de todas as operações do contrato já existem, mas a maioria é só esqueleto (struct + construtor `NewX`, sem métodos).
+- Implementados de ponta a ponta: `GET /produtos` e `GET /produtos/{codigo}` (além de `GET /ping`). Só essas rotas estão registradas em `routes.go`.
+- `RestaurarDados` recebe o `*gorm.DB` diretamente (sem repository), pois atua sobre todas as tabelas em uma transação.
 
 A modelagem do banco ainda **não está definida**: não documente tabelas/colunas aqui nem no README até a equipe fechar o modelo.
 
 ### Fluxo de uma feature
 
-`routes` → `controller` → `use_case` → `repository` → `model` (GORM), com `mapper` convertendo `model` ↔ `entity`. Ao criar um módulo/feature:
+`routes` → `controller` → `use_case` → `repository` → `model` (GORM). O `mapper` converte `model` ↔ `entity` (no use case) e `entity` → `dto` (no controller). Ao implementar uma operação:
 
-1. Model em `persistence/model/<nome>_model.go`, entity em `entity/<nome>_entity.go`, mapper em `persistence/mapper/`.
-2. Repository, use case (um arquivo por caso de uso, ex.: `create_product.go`) e controller.
-3. Instanciar tudo em `bootstrap/modules/<nome>.go` e expor no `App`.
-4. Registrar as rotas em `routes/routes.go`, seguindo exatamente o `openapi.yaml`.
+1. Model em `persistence/model/<nome>_model.go`, entity em `entity/<nome>_entity.go`, DTO em `dto/<nome>_response.go`, mapper em `persistence/mapper/<nome>_mapper.go`.
+2. Método de acesso a dados no repository (recebe/retorna `model`).
+3. Método no use case em `use_case/<modulo>/<acao>.go` (ex.: `listar.go`, `criar.go`): aplica as regras e retorna `entity`. Todos os pacotes se chamam `usecase`; importe com alias, ex.: `usecase "ciclobits/internal/app/use_case/pedido"`.
+4. Handler no controller do módulo: lê parâmetros, chama o use case e responde com o DTO ou o schema `Erro`.
+5. Se surgir um novo use case/dependência, instanciar em `bootstrap/modules/<nome>.go` e passá-lo ao construtor do controller.
+6. Registrar a rota em `routes/routes.go` (`app.<Modulo>.Controller.<Handler>`), seguindo exatamente o `openapi.yaml`.
 
 ## Comandos
 
