@@ -1,0 +1,35 @@
+# Sobe backend e frontend: `docker compose up --build`
+# Todas as variáveis têm valor padrão; o arquivo .env (copiado de .env.example) é opcional.
+services:
+  backend:
+    build: ./backend
+    environment:
+      DB_DSN: ${DB_DSN:-/app/dados/ciclobits.db}
+      DATA_REFERENCIA: ${DATA_REFERENCIA:-2026-11-11}
+      GIN_MODE: ${GIN_MODE:-release}
+      PORT: 8080
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - dados:/app/dados
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/v1/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_TARGET: http://backend:8080
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dados:

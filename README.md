@@ -22,9 +22,9 @@ O projeto será desenvolvido utilizando as seguintes tecnologias:
 
 ## Pré-requisitos
 
-Para executar o projeto localmente, será necessário ter instalado:
+Com Docker, basta ter o **Docker** (com Compose) instalado. Para executar sem Docker, será necessário ter instalado:
 
-- **Go:** versão 1.22 ou superior
+- **Go:** versão 1.27 ou superior
 - **Node.js:** versão 20 ou superior
 - **npm:** gerenciador de pacotes do Node.js
 - **Git:** para clonar o repositório
@@ -40,6 +40,8 @@ ciclobits/
 │   ├── internal/
 │   └── data/
 ├── frontend/
+├── compose.yaml
+├── .env.example
 └── README.md
 ```
 
@@ -61,7 +63,61 @@ Na primeira execução, o backend será responsável por criar as tabelas e impo
 
 ## Execução do projeto
 
-As instruções para instalação das dependências, configuração do ambiente e execução do backend e frontend serão adicionadas conforme o desenvolvimento da aplicação.
+### Com Docker (recomendado)
+
+Requer apenas o [Docker](https://docs.docker.com/get-docker/) com o plugin Compose. Na raiz do repositório:
+
+```bash
+docker compose up --build
+```
+
+- Frontend: <http://localhost:5173>
+- API: <http://localhost:8080/api/v1> (teste: `GET /api/v1/ping`)
+
+Ao subir, o container do backend executa a migração (`internal/db/migrations`), que cria as tabelas e carrega o seed se o banco estiver vazio, e em seguida inicia a API (`cmd/api`). O frontend é servido por um nginx que encaminha `/api/v1` para o backend.
+
+O banco SQLite fica no volume `dados`, então os dados persistem entre execuções. Comandos úteis:
+
+```bash
+docker compose up -d --build                                  # sobe em segundo plano
+docker compose logs -f backend                                # acompanha os logs da API
+docker compose exec backend ./migrate -reset                  # apaga os dados e recarrega o seed
+docker compose down                                           # para os containers
+docker compose down -v                                        # para e apaga o banco (volume)
+```
+
+#### Variáveis de ambiente
+
+Não é preciso criar nenhum arquivo: todas as variáveis têm valor padrão no `compose.yaml`. Para alterá-las, copie o exemplo e edite:
+
+```bash
+cp .env.example .env
+```
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `BACKEND_PORT` | `8080` | Porta da API no host |
+| `FRONTEND_PORT` | `5173` | Porta do frontend no host |
+| `DB_DSN` | `/app/dados/ciclobits.db` | Arquivo SQLite dentro do container |
+| `DATA_REFERENCIA` | `2026-11-11` | "Hoje" do sistema para as regras de negócio (AAAA-MM-DD) |
+| `GIN_MODE` | `release` | `debug` ou `release` |
+
+### Sem Docker
+
+Backend (na pasta `backend/`; o `.env` é opcional, sem ele valem os padrões de `backend/.env.example`):
+
+```bash
+cp .env.example .env
+go run ./internal/db/migrations   # cria as tabelas e carrega o seed
+go run ./cmd/api                  # sobe a API em :8080
+```
+
+Frontend (em outro terminal, na pasta `frontend/`):
+
+```bash
+npm ci
+npm run dev                       # http://localhost:5173, encaminha /api/v1 para :8080
+```
 
 ## Uso de Inteligência Artificial
 

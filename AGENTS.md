@@ -83,10 +83,13 @@ A modelagem do banco ainda **não está definida**: não documente tabelas/colun
 
 ## Comandos
 
-Executar a partir de `backend/`:
+Tudo via Docker, na raiz: `docker compose up --build` (backend roda migração + API; frontend em :5173). Variáveis em `.env.example` (opcionais, com padrões no `compose.yaml`).
+
+Sem Docker, a partir de `backend/`:
 
 ```bash
-cp .env.example .env        # definir DB_DSN, ex.: DB_DSN=ciclobits.db
+cp .env.example .env        # opcional; sem .env, DB_DSN=ciclobits.db e PORT=8080
+go run ./internal/db/migrations   # cria tabelas e carrega o seed (-reset recarrega)
 go run ./cmd/api            # sobe a API em :8080 (GET /api/v1/ping)
 go build ./...
 go vet ./...
@@ -94,7 +97,7 @@ go test ./...
 gofmt -w .
 ```
 
-O `main.go` encerra com `log.Fatal` se não encontrar o `.env`. Arquivos `.env` e `*.db` são ignorados pelo git.
+O `.env` é opcional (o `main.go` só registra um aviso). Arquivos `.env` e `*.db` são ignorados pelo git; os `.env.example` são versionados.
 
 ## Convenções da API (resumo do openapi.yaml)
 
