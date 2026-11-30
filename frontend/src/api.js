@@ -1,9 +1,6 @@
-export const demonstracao = import.meta.env.MODE !== 'api' && import.meta.env.VITE_MODO_API !== 'true'
 const base = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
-const demo = demonstracao ? import('./demonstracao.js') : null
 
 export async function api(caminho, method = 'GET', dados) {
-  if (demo) return (await demo).consultar(caminho, method, dados)
   const resposta = await fetch(base + caminho, {
     method,
     headers: { Accept: 'application/json', ...(dados === undefined ? {} : { 'Content-Type': 'application/json' }) },

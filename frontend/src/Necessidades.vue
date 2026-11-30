@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { api, chave, demonstracao } from './api.js'
+import { api, chave } from './api.js'
 import { data, numero, unidade } from './formatos.js'
 import { usarRequisicao } from './requisicao.js'
 import CabecalhoPagina from './CabecalhoPagina.vue'
@@ -38,13 +38,13 @@ async function abrir() {
   const lista = await tela.executar(() => api('/materiais'))
   if (!lista) return
   materiais.value = lista
-  form.value = { material: '', quantidade: null, observacao: '' }
+  form.value = { material: '', quantidade: null }
   gravacao.erro.value = ''
   aberta.value = true
 }
 async function adicionar() {
-  const { material, quantidade, observacao } = form.value
-  if (await gravacao.executar(() => api('/estoque/' + chave(material) + '/entrada', 'POST', { quantidade, ...(demonstracao && observacao ? { observacao } : {}) }))) {
+  const { material, quantidade } = form.value
+  if (await gravacao.executar(() => api('/estoque/' + chave(material) + '/entrada', 'POST', { quantidade }))) {
     aberta.value = false
     await calcular()
   }
@@ -88,7 +88,6 @@ async function adicionar() {
     <div class="formulario">
       <label class="linha-inteira">Material <select v-model="form.material" required><option value="" disabled>Selecione um material</option><option v-for="m in materiais" :key="m.codigo" :value="m.codigo">{{ m.codigo }} · {{ m.descricao }} ({{ unidade(m.unidade_medida) }})</option></select></label>
       <label>Quantidade recebida <input v-model.number="form.quantidade" type="number" min="0.000001" step="any" placeholder="Informe a quantidade" required></label>
-      <label v-if="demonstracao">Observação (opcional) <input v-model.trim="form.observacao" placeholder="Ex.: recebimento de compra"></label>
     </div>
     <small>Ao confirmar, a quantidade será somada ao saldo disponível e as necessidades serão recalculadas.</small>
   </Janela>

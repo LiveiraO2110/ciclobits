@@ -12,17 +12,14 @@
 .v-application .v-btn { font-family: inherit; font-weight: 700; font-size: 14px; text-transform: none; letter-spacing: normal; }
 .v-application .v-btn.bg-primary { color: #fff !important; }
 .v-btn.text-primary.v-btn--variant-outlined { color: var(--laranja-texto) !important; border-color: #ffb87f; }
-.cabecalho { display: flex; align-items: center; gap: 32px; height: 65px; background: #ffe8d6; padding: 0 40px; }
+html { scrollbar-gutter: stable; }
+.cabecalho { position: sticky; top: 0; z-index: 10; display: flex; flex: 0 0 65px; align-items: center; gap: 32px; height: 65px; background: #ffe8d6; padding: 0 40px; }
 .marca { display: grid; place-items: center; flex: none; }
 .marca { mix-blend-mode: multiply; }
 .marca img { display: block; object-fit: cover; }
 .cabecalho nav { display: flex; align-self: stretch; gap: 4px; overflow-x: auto; scrollbar-width: thin; }
-.cabecalho nav a { display: flex; align-items: center; padding: 4px 14px 0; text-decoration: none; color: #4f5c70; white-space: nowrap; border-bottom: 4px solid transparent; font-weight: 500; }
-@media(min-width: 961px) {
-  .cabecalho-visao { padding-left: 20px; gap: 38px; }
-  .cabecalho-necessidades { padding-left: 10px; gap: 8px; }
-}
-.cabecalho nav a.router-link-exact-active { color: #c33c00; border-color: var(--laranja); font-weight: 700; }
+.cabecalho nav a { display: flex; flex: none; align-items: center; padding: 4px 14px 0; text-decoration: none; color: #4f5c70; white-space: nowrap; border-bottom: 4px solid transparent; font-weight: 500; }
+.cabecalho nav a.router-link-exact-active { color: #c33c00; border-color: var(--laranja); }
 .cabecalho nav a:hover { background: #fff5; }
 :focus-visible { outline: 2px solid #1761be; outline-offset: 2px; }
 .conteudo { padding: 32px 40px 26px !important; }
@@ -101,6 +98,7 @@ small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35;
 .ordem-link:hover, .programacao-link:hover { text-decoration: underline; }
 .programacao-link { text-align: left; }
 .destacada { background: #fff3e5; }
+.v-dialog > .v-overlay__content > .janela.v-card { border-radius: 20px; }
 .janela { padding: 24px 28px; }
 .janela h2 { font-size: 20px; font-weight: 800; }
 .janela-descricao { color: var(--muted); margin: 2px 0 14px; font-size: 13px; }
