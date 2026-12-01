@@ -13,15 +13,15 @@ import (
 // --- Produto --- //
 
 type ProdutoRepo struct {
-	ListarFn          func() ([]model.Produto, error)
+	ListarFn          func(filtro repository.FiltroProdutos) ([]model.Produto, error)
 	BuscarPorCodigoFn func(codigo string) (model.Produto, error)
 }
 
-func (m *ProdutoRepo) Listar() ([]model.Produto, error) {
+func (m *ProdutoRepo) Listar(filtro repository.FiltroProdutos) ([]model.Produto, error) {
 	if m.ListarFn == nil {
 		return nil, nil
 	}
-	return m.ListarFn()
+	return m.ListarFn(filtro)
 }
 
 func (m *ProdutoRepo) BuscarPorCodigo(codigo string) (model.Produto, error) {
@@ -214,15 +214,15 @@ func (m *LinhaRepo) BuscarPorCodigo(codigo string) (model.LinhaProducao, error) 
 // --- Recurso --- //
 
 type RecursoRepo struct {
-	ListarFn         func() ([]model.Recurso, error)
+	ListarFn         func(filtro repository.FiltroRecursos) ([]model.Recurso, error)
 	ListarPorLinhaFn func(linha string) ([]model.Recurso, error)
 }
 
-func (m *RecursoRepo) Listar() ([]model.Recurso, error) {
+func (m *RecursoRepo) Listar(filtro repository.FiltroRecursos) ([]model.Recurso, error) {
 	if m.ListarFn == nil {
 		return nil, nil
 	}
-	return m.ListarFn()
+	return m.ListarFn(filtro)
 }
 
 func (m *RecursoRepo) ListarPorLinha(linha string) ([]model.Recurso, error) {
@@ -235,14 +235,14 @@ func (m *RecursoRepo) ListarPorLinha(linha string) ([]model.Recurso, error) {
 // --- Material --- //
 
 type MaterialRepo struct {
-	ListarFn func() ([]model.Material, error)
+	ListarFn func(filtro repository.FiltroMateriais) ([]model.Material, error)
 }
 
-func (m *MaterialRepo) Listar() ([]model.Material, error) {
+func (m *MaterialRepo) Listar(filtro repository.FiltroMateriais) ([]model.Material, error) {
 	if m.ListarFn == nil {
 		return nil, nil
 	}
-	return m.ListarFn()
+	return m.ListarFn(filtro)
 }
 
 // --- Cenário --- //

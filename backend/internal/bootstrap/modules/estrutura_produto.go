@@ -13,11 +13,13 @@ type EstruturaProduto struct {
 }
 
 func NewEstruturaProduto(db *gorm.DB) *EstruturaProduto {
-	repo := repository.NewEstruturaProdutoRepository(db)
-
 	return &EstruturaProduto{
 		Controller: controller.NewEstruturaProdutoController(
-			usecase.NewObterEstruturaProduto(repo),
+			usecase.NewObterEstruturaProduto(
+				repository.NewProdutoRepository(db),
+				repository.NewEstruturaProdutoRepository(db),
+				repository.NewEstoqueRepository(db),
+			),
 		),
 	}
 }

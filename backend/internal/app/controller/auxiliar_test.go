@@ -133,23 +133,36 @@ func (m *mockLinha) Obter(codigo string) (entity.LinhaDetalheEntity, error) {
 type mockMateriais struct {
 	materiais []entity.MaterialEntity
 	err       error
+	filtro    repository.FiltroMateriais
 }
 
-func (m *mockMateriais) Listar() ([]entity.MaterialEntity, error) { return m.materiais, m.err }
+func (m *mockMateriais) Listar(filtro repository.FiltroMateriais) ([]entity.MaterialEntity, error) {
+	m.filtro = filtro
+	return m.materiais, m.err
+}
 
 type mockRecursos struct {
 	recursos []entity.RecursoEntity
 	err      error
+	filtro   repository.FiltroRecursos
 }
 
-func (m *mockRecursos) Listar() ([]entity.RecursoEntity, error) { return m.recursos, m.err }
+func (m *mockRecursos) Listar(filtro repository.FiltroRecursos) ([]entity.RecursoEntity, error) {
+	m.filtro = filtro
+	return m.recursos, m.err
+}
 
 type mockProdutos struct {
 	produtos []entity.ProdutoEntity
 	err      error
+	filtro   repository.FiltroProdutos
+	chamado  bool
 }
 
-func (m *mockProdutos) Listar() ([]entity.ProdutoEntity, error) { return m.produtos, m.err }
+func (m *mockProdutos) Listar(filtro repository.FiltroProdutos) ([]entity.ProdutoEntity, error) {
+	m.filtro, m.chamado = filtro, true
+	return m.produtos, m.err
+}
 
 type mockProduto struct {
 	produto  entity.ProdutoEntity

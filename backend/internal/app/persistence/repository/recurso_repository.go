@@ -24,13 +24,23 @@ func (r *RecursoRepository) ListarPorLinha(linha string) ([]model.Recurso, error
 	return recursos, err
 }
 
-func (r *RecursoRepository) Listar() (
+// FiltroRecursos são os filtros opcionais de GET /recursos (?linha=).
+type FiltroRecursos struct {
+	Linha string
+}
+
+func (r *RecursoRepository) Listar(filtro FiltroRecursos) (
 	[]model.Recurso,
 	error,
 ) {
 	var recursos []model.Recurso
 
-	err := r.db.Find(&recursos).Error
+	consulta := r.db
+	if filtro.Linha != "" {
+		consulta = consulta.Where("linha_codigo = ?", filtro.Linha)
+	}
+
+	err := consulta.Order("codigo ASC").Find(&recursos).Error
 
 	return recursos, err
 }

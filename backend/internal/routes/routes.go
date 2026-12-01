@@ -41,10 +41,8 @@ func InitRoutes(app *bootstrap.App, r *gin.Engine) {
 	api.GET("/linhas-producao", app.LinhaProducao.Controller.Listar)
 	api.GET("/linhas-producao/:codigo", app.LinhaProducao.Controller.Obter)
 
-	// --- Recurso --- //
-	api.GET("/recurso", app.Recurso.Controller.Listar)
-	// TODO: registrar com o handler quando existir (sem handler o Gin entra em panic ao subir).
-	// api.GET("/recursos", app.Recurso.Controller.Listar)
+	// --- Recursos --- //
+	api.GET("/recursos", app.Recurso.Controller.Listar)
 
 	// --- Adminstração --- //
 }

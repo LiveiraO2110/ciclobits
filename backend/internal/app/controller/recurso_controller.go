@@ -4,6 +4,7 @@ import (
 	"ciclobits/internal/app/dto"
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
+	"ciclobits/internal/app/persistence/repository"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -11,7 +12,7 @@ import (
 
 // recursosListador é a interface (lado consumidor) do use case usado pelo controller.
 type recursosListador interface {
-	Listar() ([]entity.RecursoEntity, error)
+	Listar(filtro repository.FiltroRecursos) ([]entity.RecursoEntity, error)
 }
 
 type RecursoController struct {
@@ -24,13 +25,11 @@ func NewRecursoController(
 	return &RecursoController{listar: listar}
 }
 
+// Listar atende GET /recursos?linha=.
 func (rc *RecursoController) Listar(c *gin.Context) {
-	recursos, err := rc.listar.Listar()
-
+	recursos, err := rc.listar.Listar(repository.FiltroRecursos{Linha: c.Query("linha")})
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"erro": err.Error(),
-		})
+		responderErro(c, err)
 		return
 	}
 

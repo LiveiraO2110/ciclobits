@@ -3,15 +3,18 @@ package controller
 import (
 	"ciclobits/internal/app/dto"
 	"ciclobits/internal/app/entity"
+	"ciclobits/internal/app/erro"
 	"ciclobits/internal/app/persistence/mapper"
+	"ciclobits/internal/app/persistence/repository"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
 
 // Interfaces (lado consumidor) dos use cases usados pelo controller.
 type produtosListador interface {
-	Listar() ([]entity.ProdutoEntity, error)
+	Listar(filtro repository.FiltroProdutos) ([]entity.ProdutoEntity, error)
 }
 
 type produtoBuscador interface {
@@ -47,13 +50,22 @@ func NewProdutoController(
 	}
 }
 
+// Listar atende GET /produtos?ativo=&linha=.
 func (pc *ProdutoController) Listar(c *gin.Context) {
-	produtos, err := pc.listar.Listar()
+	filtro := repository.FiltroProdutos{Linha: c.Query("linha")}
+	if valor, ok := c.GetQuery("ativo"); ok {
+		ativo, err := strconv.ParseBool(valor)
+		if err != nil {
+			responderErro(c, erro.RequisicaoInvalida("CAMPOS_INVALIDOS", "Há campos ausentes ou inválidos na requisição.",
+				erro.Detalhe{Campo: "ativo", Mensagem: "use true ou false"}))
+			return
+		}
+		filtro.Ativo = &ativo
+	}
 
+	produtos, err := pc.listar.Listar(filtro)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"erro": err.Error(),
-		})
+		responderErro(c, err)
 		return
 	}
 
@@ -68,11 +80,8 @@ func (pc *ProdutoController) Listar(c *gin.Context) {
 
 func (pc *ProdutoController) BuscarId(c *gin.Context) {
 	produto, err := pc.buscar_codigo.Buscar(c.Param("codigo"))
-
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"erro": err.Error(),
-		})
+		responderErro(c, err)
 		return
 	}
 
@@ -81,11 +90,8 @@ func (pc *ProdutoController) BuscarId(c *gin.Context) {
 
 func (pc *ProdutoController) BuscarEstrutura(c *gin.Context) {
 	estrutura, err := pc.buscar_estrutura.ObterEstrturaProduto(c.Param("codigo"))
-
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": err.Error(),
-		})
+		responderErro(c, err)
 		return
 	}
 

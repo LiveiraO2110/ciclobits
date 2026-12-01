@@ -20,17 +20,30 @@ func (r *ProdutoRepository) Salvar(
 	return r.db.Create(produto).Error
 }
 
-func (r *ProdutoRepository) Listar() (
+// FiltroProdutos são os filtros opcionais de GET /produtos (?ativo=&linha=).
+type FiltroProdutos struct {
+	Ativo *bool
+	Linha string
+}
+
+func (r *ProdutoRepository) Listar(filtro FiltroProdutos) (
 	[]model.Produto,
 	error,
 ) {
 	var produtos []model.Produto
 
-	err := r.db.
+	consulta := r.db.
 		Preload("Roteiro", func(db *gorm.DB) *gorm.DB {
 			return db.Order("sequencia ASC")
-		}).
-		Find(&produtos).Error
+		})
+	if filtro.Ativo != nil {
+		consulta = consulta.Where("ativo = ?", *filtro.Ativo)
+	}
+	if filtro.Linha != "" {
+		consulta = consulta.Where("linha_codigo = ?", filtro.Linha)
+	}
+
+	err := consulta.Order("codigo ASC").Find(&produtos).Error
 
 	return produtos, err
 }

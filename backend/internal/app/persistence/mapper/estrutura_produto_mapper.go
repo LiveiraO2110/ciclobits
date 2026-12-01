@@ -65,12 +65,19 @@ func ToComponenteDTO(c entity.ComponenteEntity) dto.ComponenteDTO {
 	if c.PerdaPercentual != nil {
 		perda = *c.PerdaPercentual
 	}
+	// Vazio = uso exclusivo; no JSON sai [] e não null.
+	tambemUsadoEm := c.TambemUsadoEm
+	if tambemUsadoEm == nil {
+		tambemUsadoEm = []string{}
+	}
 	return dto.ComponenteDTO{
 		Material:        c.Material.Codigo,
 		Descricao:       c.Material.Descricao,
 		UnidadeMedida:   c.Material.UnidadeMedida,
 		Quantidade:      c.Quantidade,
 		PerdaPercentual: c.PerdaPercentual,
-		TotalPara1Un:    c.Quantidade * (1 + perda/100),
+		TotalPara1Un:    arredondar(c.Quantidade * (1 + perda/100)),
+		SaldoLivre:      c.SaldoLivre,
+		TambemUsadoEm:   tambemUsadoEm,
 	}
 }

@@ -3,10 +3,10 @@ package usecase
 import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
-	"errors"
+	"ciclobits/internal/app/persistence/repository"
 )
 
-// ListarRecursos lista os recursos (GET /recursos).
+// ListarRecursos lista os recursos (GET /recursos?linha=). Sem recursos, devolve lista vazia.
 type ListarRecursos struct {
 	repo recursoRepositorio
 }
@@ -17,25 +17,18 @@ func NewListarRecursos(
 	return &ListarRecursos{repo: repo}
 }
 
-func (l *ListarRecursos) Listar() (
+func (l *ListarRecursos) Listar(filtro repository.FiltroRecursos) (
 	[]entity.RecursoEntity,
 	error,
 ) {
-	recurso, err := l.repo.Listar()
-
-	var recursosEntity []entity.RecursoEntity
-
+	recursosModel, err := l.repo.Listar(filtro)
 	if err != nil {
-		return []entity.RecursoEntity{}, errors.New("Error ao buscar recursos: " + err.Error())
+		return nil, err
 	}
 
-	if len(recurso) == 0 {
-		return []entity.RecursoEntity{}, errors.New("Nenhum recurso encontrado")
+	recursos := make([]entity.RecursoEntity, 0, len(recursosModel))
+	for _, model := range recursosModel {
+		recursos = append(recursos, mapper.ToRecursoEntity(model))
 	}
-
-	for _, model := range recurso {
-		recursosEntity = append(recursosEntity, mapper.ToRecursoEntity(model))
-	}
-
-	return recursosEntity, err
+	return recursos, nil
 }

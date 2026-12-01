@@ -368,3 +368,26 @@ func TestToDashboardDTO(t *testing.T) {
 		t.Fatalf("DTO =\n%+v\nesperado\n%+v", got, esperado)
 	}
 }
+
+func TestEstoqueSaldoLivreArredondado(t *testing.T) {
+	// 10.4 − 0.3 em ponto flutuante dá 10.100000000000001.
+	d := ToEstoqueDTO(entity.EstoqueEntity{QuantidadeDisponivel: 10.4, QuantidadeReservada: 0.3})
+	if d.SaldoLivre != 10.1 {
+		t.Fatalf("saldo_livre = %v, esperado 10.1", d.SaldoLivre)
+	}
+}
+
+func TestComponenteDTOCamposDaEstrutura(t *testing.T) {
+	exclusivo := ToComponenteDTO(entity.ComponenteEntity{Material: entity.MaterialEntity{Codigo: "M001"}, Quantidade: 1, SaldoLivre: 4})
+	if exclusivo.SaldoLivre != 4 || exclusivo.TambemUsadoEm == nil || len(exclusivo.TambemUsadoEm) != 0 {
+		t.Fatalf("componente exclusivo = %+v (tambem_usado_em deve ser [] e não nil)", exclusivo)
+	}
+	compartilhado := ToComponenteDTO(entity.ComponenteEntity{Quantidade: 0.1, PerdaPercentual: ptr(20.0), TambemUsadoEm: []string{"P002"}})
+	if len(compartilhado.TambemUsadoEm) != 1 || compartilhado.TambemUsadoEm[0] != "P002" {
+		t.Fatalf("tambem_usado_em = %v", compartilhado.TambemUsadoEm)
+	}
+	// 0.1 × 1.2 em ponto flutuante dá 0.12000000000000001.
+	if compartilhado.TotalPara1Un != 0.12 {
+		t.Fatalf("total_para_1_un = %v, esperado 0.12", compartilhado.TotalPara1Un)
+	}
+}

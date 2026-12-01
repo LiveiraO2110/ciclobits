@@ -36,6 +36,6 @@ func ToEstoqueDTO(e entity.EstoqueEntity) dto.EstoqueDTO {
 		QuantidadeReservada:  e.QuantidadeReservada,
 		EstoqueMinimo:        e.EstoqueMinimo,
 		DataAtualizacao:      formatarData(e.DataAtualizacao),
-		SaldoLivre:           e.QuantidadeDisponivel - e.QuantidadeReservada,
+		SaldoLivre:           arredondar(e.QuantidadeDisponivel - e.QuantidadeReservada),
 	}
 }

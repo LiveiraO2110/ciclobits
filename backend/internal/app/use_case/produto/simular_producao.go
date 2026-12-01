@@ -41,7 +41,7 @@ func (s *SimularProducao) Simular(
 
 	produtoModel, err := s.produtoRepo.BuscarPorCodigo(codigoProduto)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return entity.SimulacaoEntity{}, erro.NaoEncontrado("PRODUTO_NAO_ENCONTRADO", "Produto "+codigoProduto+" não encontrado.")
+		return entity.SimulacaoEntity{}, produtoNaoEncontrado(codigoProduto)
 	}
 	if err != nil {
 		return entity.SimulacaoEntity{}, err

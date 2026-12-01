@@ -51,7 +51,6 @@ func TestIntegracaoProdutos_Listar(t *testing.T) {
 }
 
 func TestIntegracaoProdutos_ListarFiltros(t *testing.T) {
-	t.Skip("BUG: GET /produtos ignora os filtros ?ativo e ?linha do contrato (ProdutoController.Listar não lê query)")
 	a := novoAmbiente(t)
 	a.exec("UPDATE produtos SET ativo = false WHERE codigo = 'P005'")
 
@@ -91,7 +90,6 @@ func TestIntegracaoProdutos_Obter(t *testing.T) {
 }
 
 func TestIntegracaoProdutos_ObterNaoEncontrado(t *testing.T) {
-	t.Skip("BUG: GET /produtos/{codigo} inexistente responde 500 {\"erro\": ...} em vez de 404 no schema Erro")
 	a := novoAmbiente(t)
 	a.get("/produtos/P999").exigirErro(http.StatusNotFound, "")
 }
@@ -138,7 +136,6 @@ func TestIntegracaoProdutos_Estrutura(t *testing.T) {
 }
 
 func TestIntegracaoProdutos_EstruturaCamposDoContrato(t *testing.T) {
-	t.Skip("BUG: ComponenteEstrutura não traz saldo_livre nem tambem_usado_em exigidos pelo openapi")
 	a := novoAmbiente(t)
 	r := a.get("/produtos/P001/estrutura").exigirStatus(http.StatusOK)
 	var e struct {
@@ -154,7 +151,6 @@ func TestIntegracaoProdutos_EstruturaCamposDoContrato(t *testing.T) {
 }
 
 func TestIntegracaoProdutos_EstruturaNaoEncontrada(t *testing.T) {
-	t.Skip("BUG: GET /produtos/{codigo}/estrutura inexistente responde 500 {\"error\": ...} em vez de 404 no schema Erro")
 	a := novoAmbiente(t)
 	a.get("/produtos/P999/estrutura").exigirErro(http.StatusNotFound, "")
 }
@@ -312,7 +308,6 @@ func TestIntegracaoMateriais_Listar(t *testing.T) {
 }
 
 func TestIntegracaoMateriais_FiltroTipo(t *testing.T) {
-	t.Skip("BUG: GET /materiais ignora o filtro ?tipo do contrato (MaterialController.Listar não lê query)")
 	a := novoAmbiente(t)
 	lista := a.get("/materiais?tipo=materia_prima").exigirStatus(http.StatusOK).lista()
 	if len(lista) != 1 || lista[0]["codigo"] != "M030" {
@@ -322,10 +317,9 @@ func TestIntegracaoMateriais_FiltroTipo(t *testing.T) {
 
 // ---------- Recursos ----------
 
-func TestIntegracaoRecursos_ListarRotaAtual(t *testing.T) {
-	// A rota está registrada como /recurso (singular); o contrato define /recursos.
+func TestIntegracaoRecursos_Listar(t *testing.T) {
 	a := novoAmbiente(t)
-	r := a.get("/recurso").exigirStatus(http.StatusOK)
+	r := a.get("/recursos").exigirStatus(http.StatusOK)
 	lista := r.lista()
 	igual(t, "total de recursos", len(lista), 12)
 	for _, obj := range lista {
@@ -349,25 +343,22 @@ func TestIntegracaoRecursos_ListarRotaAtual(t *testing.T) {
 	ptrIgual(t, "R02 linha", r02.Linha, ptr("L1"))
 }
 
-func TestIntegracaoRecursos_RotaDoContrato(t *testing.T) {
-	t.Skip("BUG: contrato define GET /recursos, mas routes.go registra GET /recurso")
+func TestIntegracaoRecursos_RotaSingularNaoExiste(t *testing.T) {
+	// O contrato define apenas /recursos (plural).
 	a := novoAmbiente(t)
-	lista := a.get("/recursos").exigirStatus(http.StatusOK).lista()
-	igual(t, "total de recursos", len(lista), 12)
+	a.get("/recurso").exigirStatus(http.StatusNotFound)
 }
 
 func TestIntegracaoRecursos_FiltroLinha(t *testing.T) {
-	t.Skip("BUG: GET /recursos ignora o filtro ?linha do contrato (e a rota está em /recurso)")
 	a := novoAmbiente(t)
 	lista := a.get("/recursos?linha=L3").exigirStatus(http.StatusOK).lista()
 	igual(t, "recursos da L3", len(lista), 4)
 }
 
 func TestIntegracaoRecursos_ListaVazia(t *testing.T) {
-	t.Skip("BUG: sem recursos cadastrados ListarRecursos devolve erro \"Nenhum recurso encontrado\" (500) em vez de 200 []")
 	a := novoAmbiente(t)
 	a.exec("DELETE FROM recursos")
-	r := a.get("/recurso").exigirStatus(http.StatusOK)
+	r := a.get("/recursos").exigirStatus(http.StatusOK)
 	igual(t, "corpo", string(r.Corpo), "[]")
 }
 
@@ -419,7 +410,6 @@ func TestIntegracaoErroInterno(t *testing.T) {
 }
 
 func TestIntegracaoErroInterno_CadastrosNoSchemaErro(t *testing.T) {
-	t.Skip("BUG: /produtos, /produtos/{codigo}, /produtos/{codigo}/estrutura, /materiais e /recurso respondem 500 com {\"erro\"|\"error\": ...} fora do schema Erro")
 	casos := []struct {
 		caminho string
 		tabela  any
@@ -428,7 +418,7 @@ func TestIntegracaoErroInterno_CadastrosNoSchemaErro(t *testing.T) {
 		{"/produtos/P001", &model.Produto{}},
 		{"/produtos/P001/estrutura", &model.EstruturaProduto{}},
 		{"/materiais", &model.Material{}},
-		{"/recurso", &model.Recurso{}},
+		{"/recursos", &model.Recurso{}},
 	}
 	for _, c := range casos {
 		t.Run(c.caminho, func(t *testing.T) {

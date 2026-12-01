@@ -63,14 +63,34 @@ func TestProdutosListarVazio(t *testing.T) {
 	}
 }
 
-// Comportamento atual: o erro NÃO segue o schema Erro do contrato ({"erro": "..."}).
 func TestProdutosListarErro(t *testing.T) {
 	ctrl, m := novoControllerProduto()
 	m.listar.err = errors.New("falhou")
 	w := executar(t, http.MethodGet, "/produtos", "/produtos", "", ctrl.Listar)
-	exigirStatus(t, w, http.StatusInternalServerError)
-	if objeto(t, w)["erro"] != "falhou" {
-		t.Fatalf("corpo = %s", w.Body.String())
+	exigirErroJSON(t, w, http.StatusInternalServerError, "ERRO_INTERNO")
+}
+
+func TestProdutosListarFiltros(t *testing.T) {
+	ctrl, m := novoControllerProduto()
+	w := executar(t, http.MethodGet, "/produtos", "/produtos?ativo=false&linha=L2", "", ctrl.Listar)
+	exigirStatus(t, w, http.StatusOK)
+	if m.listar.filtro.Ativo == nil || *m.listar.filtro.Ativo || m.listar.filtro.Linha != "L2" {
+		t.Fatalf("filtro repassado = %+v", m.listar.filtro)
+	}
+
+	w = executar(t, http.MethodGet, "/produtos", "/produtos", "", ctrl.Listar)
+	exigirStatus(t, w, http.StatusOK)
+	if m.listar.filtro.Ativo != nil || m.listar.filtro.Linha != "" {
+		t.Fatalf("sem query o filtro deveria ser vazio: %+v", m.listar.filtro)
+	}
+}
+
+func TestProdutosListarAtivoInvalido(t *testing.T) {
+	ctrl, m := novoControllerProduto()
+	w := executar(t, http.MethodGet, "/produtos", "/produtos?ativo=talvez", "", ctrl.Listar)
+	exigirErroJSON(t, w, http.StatusBadRequest, "CAMPOS_INVALIDOS")
+	if m.listar.chamado {
+		t.Fatal("o use case não deveria ser chamado com filtro inválido")
 	}
 }
 
@@ -84,13 +104,24 @@ func TestProdutoBuscar(t *testing.T) {
 	}
 }
 
-// Comportamento atual: produto inexistente responde 500 {"erro": ...}; o contrato pede 404 no schema Erro.
 func TestProdutoBuscarErro(t *testing.T) {
-	ctrl, m := novoControllerProduto()
-	m.buscar.err = errors.New("Nenhum produco encontrado.")
-	w := executar(t, http.MethodGet, "/produtos/:codigo", "/produtos/P999", "", ctrl.BuscarId)
-	exigirStatus(t, w, http.StatusInternalServerError)
-	exigirChaves(t, objeto(t, w), "erro")
+	casos := []struct {
+		nome   string
+		err    error
+		status int
+		codigo string
+	}{
+		{"não encontrado", erro.NaoEncontrado("PRODUTO_NAO_ENCONTRADO", "Produto P999 não encontrado."), http.StatusNotFound, "PRODUTO_NAO_ENCONTRADO"},
+		{"erro interno", errors.New("banco"), http.StatusInternalServerError, "ERRO_INTERNO"},
+	}
+	for _, c := range casos {
+		t.Run(c.nome, func(t *testing.T) {
+			ctrl, m := novoControllerProduto()
+			m.buscar.err = c.err
+			w := executar(t, http.MethodGet, "/produtos/:codigo", "/produtos/P999", "", ctrl.BuscarId)
+			exigirErroJSON(t, w, c.status, c.codigo)
+		})
+	}
 }
 
 func TestProdutoEstrutura(t *testing.T) {
@@ -99,7 +130,8 @@ func TestProdutoEstrutura(t *testing.T) {
 		Produto: produtoExemplo(),
 		Componentes: []entity.ComponenteEntity{
 			{Material: entity.MaterialEntity{Codigo: "M001", Descricao: "Quadro", UnidadeMedida: "UN"}, Quantidade: 1},
-			{Material: entity.MaterialEntity{Codigo: "M002", Descricao: "Tinta", UnidadeMedida: "L"}, Quantidade: 2, PerdaPercentual: testutil.Ptr(10.0)},
+			{Material: entity.MaterialEntity{Codigo: "M002", Descricao: "Tinta", UnidadeMedida: "L"}, Quantidade: 2, PerdaPercentual: testutil.Ptr(10.0),
+				SaldoLivre: 12.5, TambemUsadoEm: []string{"P002", "P003"}},
 		},
 	}
 	w := executar(t, http.MethodGet, "/produtos/:codigo/estrutura", "/produtos/P001/estrutura", "", ctrl.BuscarEstrutura)
@@ -114,23 +146,41 @@ func TestProdutoEstrutura(t *testing.T) {
 	}
 	comps := corpo["componentes"].([]any)
 	c0, c1 := comps[0].(map[string]any), comps[1].(map[string]any)
-	// saldo_livre e tambem_usado_em (do contrato) ainda não são preenchidos.
-	exigirChaves(t, c1, "material", "descricao", "unidade_medida", "quantidade", "perda_percentual", "total_para_1_un")
+	exigirChaves(t, c1, "material", "descricao", "unidade_medida", "quantidade", "perda_percentual",
+		"total_para_1_un", "saldo_livre", "tambem_usado_em")
 	if c0["perda_percentual"] != nil || c0["total_para_1_un"] != 1.0 {
 		t.Fatalf("componente sem perda = %v", c0)
 	}
-	if c1["perda_percentual"] != 10.0 || c1["total_para_1_un"] != 2.2 {
+	// Uso exclusivo: tambem_usado_em sai como [] (não null).
+	if usados, ok := c0["tambem_usado_em"].([]any); !ok || len(usados) != 0 {
+		t.Fatalf("tambem_usado_em de uso exclusivo = %v", c0["tambem_usado_em"])
+	}
+	if c1["perda_percentual"] != 10.0 || c1["total_para_1_un"] != 2.2 || c1["saldo_livre"] != 12.5 {
 		t.Fatalf("componente com perda = %v", c1)
+	}
+	if usados := c1["tambem_usado_em"].([]any); len(usados) != 2 || usados[0] != "P002" || usados[1] != "P003" {
+		t.Fatalf("tambem_usado_em = %v", usados)
 	}
 }
 
-// Comportamento atual: o erro usa a chave "error" (não segue o schema Erro, nem as outras rotas).
 func TestProdutoEstruturaErro(t *testing.T) {
-	ctrl, m := novoControllerProduto()
-	m.estrutura.err = errors.New("Estrutura não encontrada")
-	w := executar(t, http.MethodGet, "/produtos/:codigo/estrutura", "/produtos/P999/estrutura", "", ctrl.BuscarEstrutura)
-	exigirStatus(t, w, http.StatusInternalServerError)
-	exigirChaves(t, objeto(t, w), "error")
+	casos := []struct {
+		nome   string
+		err    error
+		status int
+		codigo string
+	}{
+		{"produto não encontrado", erro.NaoEncontrado("PRODUTO_NAO_ENCONTRADO", "Produto P999 não encontrado."), http.StatusNotFound, "PRODUTO_NAO_ENCONTRADO"},
+		{"erro interno", errors.New("banco"), http.StatusInternalServerError, "ERRO_INTERNO"},
+	}
+	for _, c := range casos {
+		t.Run(c.nome, func(t *testing.T) {
+			ctrl, m := novoControllerProduto()
+			m.estrutura.err = c.err
+			w := executar(t, http.MethodGet, "/produtos/:codigo/estrutura", "/produtos/P999/estrutura", "", ctrl.BuscarEstrutura)
+			exigirErroJSON(t, w, c.status, c.codigo)
+		})
+	}
 }
 
 func TestProdutoSimular(t *testing.T) {

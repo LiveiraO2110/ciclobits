@@ -163,12 +163,30 @@ func TestMateriaisListarVazio(t *testing.T) {
 	}
 }
 
-// Comportamento atual: o erro NÃO segue o schema Erro do contrato ({"erro": "..."}).
 func TestMateriaisListarErro(t *testing.T) {
-	w := executar(t, http.MethodGet, "/materiais", "/materiais", "", NewMaterialController(&mockMateriais{err: errors.New("falhou")}).Listar)
-	exigirStatus(t, w, http.StatusInternalServerError)
-	if objeto(t, w)["erro"] != "falhou" {
-		t.Fatalf("corpo = %s", w.Body.String())
+	casos := []struct {
+		nome   string
+		err    error
+		status int
+		codigo string
+	}{
+		{"tipo inválido", erro.RequisicaoInvalida("TIPO_INVALIDO", "Tipo de material inválido: x."), http.StatusBadRequest, "TIPO_INVALIDO"},
+		{"erro interno", errors.New("falhou"), http.StatusInternalServerError, "ERRO_INTERNO"},
+	}
+	for _, c := range casos {
+		t.Run(c.nome, func(t *testing.T) {
+			w := executar(t, http.MethodGet, "/materiais", "/materiais", "", NewMaterialController(&mockMateriais{err: c.err}).Listar)
+			exigirErroJSON(t, w, c.status, c.codigo)
+		})
+	}
+}
+
+func TestMateriaisListarFiltroTipo(t *testing.T) {
+	m := &mockMateriais{}
+	w := executar(t, http.MethodGet, "/materiais", "/materiais?tipo=embalagem", "", NewMaterialController(m).Listar)
+	exigirStatus(t, w, http.StatusOK)
+	if m.filtro.Tipo != "embalagem" {
+		t.Fatalf("filtro repassado = %+v", m.filtro)
 	}
 }
 
@@ -199,11 +217,16 @@ func TestRecursosListarVazio(t *testing.T) {
 	}
 }
 
-// Comportamento atual: o erro NÃO segue o schema Erro do contrato ({"erro": "..."}).
 func TestRecursosListarErro(t *testing.T) {
 	w := executar(t, http.MethodGet, "/recursos", "/recursos", "", NewRecursoController(&mockRecursos{err: errors.New("falhou")}).Listar)
-	exigirStatus(t, w, http.StatusInternalServerError)
-	if objeto(t, w)["erro"] != "falhou" {
-		t.Fatalf("corpo = %s", w.Body.String())
+	exigirErroJSON(t, w, http.StatusInternalServerError, "ERRO_INTERNO")
+}
+
+func TestRecursosListarFiltroLinha(t *testing.T) {
+	m := &mockRecursos{}
+	w := executar(t, http.MethodGet, "/recursos", "/recursos?linha=L3", "", NewRecursoController(m).Listar)
+	exigirStatus(t, w, http.StatusOK)
+	if m.filtro.Linha != "L3" {
+		t.Fatalf("filtro repassado = %+v", m.filtro)
 	}
 }

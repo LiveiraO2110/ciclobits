@@ -8,6 +8,7 @@ import (
 
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/model"
+	"ciclobits/internal/app/persistence/repository"
 	"ciclobits/internal/testutil"
 	"ciclobits/internal/testutil/mocks"
 
@@ -19,16 +20,22 @@ var errBanco = errors.New("falha no banco")
 // --- ListarProdutos --- //
 
 func TestListarProdutos(t *testing.T) {
-	repo := &mocks.ProdutoRepo{ListarFn: func() ([]model.Produto, error) {
+	var recebido repository.FiltroProdutos
+	filtro := repository.FiltroProdutos{Ativo: testutil.Ptr(true), Linha: "L1"}
+	repo := &mocks.ProdutoRepo{ListarFn: func(f repository.FiltroProdutos) ([]model.Produto, error) {
+		recebido = f
 		return []model.Produto{
 			testutil.ProdutoP001,
 			{Codigo: "P002", Descricao: "Speed", Roteiro: []model.RoteiroEtapa{{Sequencia: 1, RecursoCodigo: "R01", TempoUnitarioMin: 12}}},
 		}, nil
 	}}
 
-	produtos, err := NewListarProdutos(repo).Listar()
+	produtos, err := NewListarProdutos(repo).Listar(filtro)
 	if err != nil {
 		t.Fatalf("erro inesperado: %v", err)
+	}
+	if !reflect.DeepEqual(recebido, filtro) {
+		t.Fatalf("filtro repassado = %+v, esperado %+v", recebido, filtro)
 	}
 	if len(produtos) != 2 || produtos[0].Codigo != "P001" || produtos[1].Codigo != "P002" {
 		t.Fatalf("produtos mal mapeados: %+v", produtos)
@@ -42,15 +49,15 @@ func TestListarProdutos(t *testing.T) {
 }
 
 func TestListarProdutosVazioRetornaListaVazia(t *testing.T) {
-	produtos, err := NewListarProdutos(&mocks.ProdutoRepo{}).Listar()
+	produtos, err := NewListarProdutos(&mocks.ProdutoRepo{}).Listar(repository.FiltroProdutos{})
 	if err != nil || produtos == nil || len(produtos) != 0 {
 		t.Fatalf("esperava lista vazia não nil, veio %v / %v", produtos, err)
 	}
 }
 
 func TestListarProdutosErroDoRepositorio(t *testing.T) {
-	repo := &mocks.ProdutoRepo{ListarFn: func() ([]model.Produto, error) { return nil, errBanco }}
-	if _, err := NewListarProdutos(repo).Listar(); !errors.Is(err, errBanco) {
+	repo := &mocks.ProdutoRepo{ListarFn: func(repository.FiltroProdutos) ([]model.Produto, error) { return nil, errBanco }}
+	if _, err := NewListarProdutos(repo).Listar(repository.FiltroProdutos{}); !errors.Is(err, errBanco) {
 		t.Fatalf("esperava o erro do repositório, veio %v", err)
 	}
 }
@@ -72,17 +79,17 @@ func TestBuscarProdutoPorCodigo(t *testing.T) {
 	}
 }
 
-// Os erros abaixo NÃO seguem o schema Erro (são errors.New genéricos e viram 500 no
-// controller, em vez de 404 como pede o openapi). Os testes documentam o comportamento atual.
 func TestBuscarProdutoErros(t *testing.T) {
 	casos := []struct {
 		nome   string
 		codigo string
 		repoFn func(string) (model.Produto, error)
+		status int    // 0 = erro genérico (vira 500 no controller)
+		cod    string // código do schema Erro
 	}{
-		{"código vazio", "", nil},
-		{"não encontrado", "P999", func(string) (model.Produto, error) { return model.Produto{}, gorm.ErrRecordNotFound }},
-		{"erro do banco", "P001", func(string) (model.Produto, error) { return model.Produto{}, errBanco }},
+		{"código vazio", "", nil, http.StatusBadRequest, "CODIGO_OBRIGATORIO"},
+		{"não encontrado", "P999", func(string) (model.Produto, error) { return model.Produto{}, gorm.ErrRecordNotFound }, http.StatusNotFound, "PRODUTO_NAO_ENCONTRADO"},
+		{"erro do banco", "P001", func(string) (model.Produto, error) { return model.Produto{}, errBanco }, 0, ""},
 	}
 	for _, c := range casos {
 		t.Run(c.nome, func(t *testing.T) {
@@ -92,8 +99,10 @@ func TestBuscarProdutoErros(t *testing.T) {
 				return c.repoFn(codigo)
 			}}
 			p, err := NewBuscarPorCodigo(repo).Buscar(c.codigo)
-			if err == nil {
-				t.Fatal("esperava erro")
+			if c.status != 0 {
+				testutil.ExigirErro(t, err, c.status, c.cod)
+			} else if !errors.Is(err, errBanco) {
+				t.Fatalf("esperava o erro do repositório, veio %v", err)
 			}
 			if !reflect.DeepEqual(p, entity.ProdutoEntity{}) {
 				t.Fatalf("produto deveria vir zerado, veio %+v", p)
@@ -111,45 +120,135 @@ func estruturaP001() model.EstruturaProduto {
 	return testutil.NovoCenarioPadrao().Estruturas[0]
 }
 
+type estruturaMocks struct {
+	produto   *mocks.ProdutoRepo
+	estrutura *mocks.EstruturaRepo
+	estoque   *mocks.EstoqueRepo
+}
+
+// novaObtencaoEstrutura monta o use case com o cenário padrão: P001 usa M001 e M002;
+// P002 também usa M002 e P003 também usa M002 — M001 é exclusivo do P001.
+func novaObtencaoEstrutura() (*ObterEstruturaProduto, *estruturaMocks) {
+	d := testutil.NovoCenarioPadrao()
+	p001 := estruturaP001()
+	outros := []model.EstruturaProduto{
+		p001,
+		{ProdutoCodigo: "P003", Componentes: []model.Componente{{MaterialCodigo: "M002"}}},
+		{ProdutoCodigo: "P002", Componentes: []model.Componente{{MaterialCodigo: "M002"}, {MaterialCodigo: "M009"}}},
+	}
+	m := &estruturaMocks{
+		produto: &mocks.ProdutoRepo{BuscarPorCodigoFn: func(string) (model.Produto, error) { return testutil.ProdutoP001, nil }},
+		estrutura: &mocks.EstruturaRepo{
+			BuscarEstruturaPorCodigoFn: func(string) (model.EstruturaProduto, error) { return p001, nil },
+			ListarFn:                   func() ([]model.EstruturaProduto, error) { return outros, nil },
+		},
+		estoque: &mocks.EstoqueRepo{BuscarPorMateriaisFn: func([]string) ([]model.Estoque, error) { return d.Estoque, nil }},
+	}
+	return NewObterEstruturaProduto(m.produto, m.estrutura, m.estoque), m
+}
+
 func TestObterEstruturaProduto(t *testing.T) {
-	repo := &mocks.EstruturaRepo{BuscarEstruturaPorCodigoFn: func(codigo string) (model.EstruturaProduto, error) {
-		if codigo != "P001" {
-			t.Fatalf("código repassado errado: %s", codigo)
-		}
-		e := estruturaP001()
-		e.Produto = testutil.ProdutoP001
-		return e, nil
-	}}
-	e, err := NewObterEstruturaProduto(repo).ObterEstrturaProduto("P001")
+	uc, m := novaObtencaoEstrutura()
+	var codigos []string
+	m.estoque.BuscarPorMateriaisFn = func(c []string) ([]model.Estoque, error) {
+		codigos = c
+		return testutil.NovoCenarioPadrao().Estoque, nil
+	}
+
+	e, err := uc.ObterEstrturaProduto("P001")
 	if err != nil {
 		t.Fatalf("erro inesperado: %v", err)
 	}
-	if e.Produto.Codigo != "P001" || len(e.Componentes) != 2 || e.Componentes[1].Material.Codigo != "M002" || *e.Componentes[1].PerdaPercentual != 10 {
+	if e.Produto.Codigo != "P001" || e.Produto.Descricao != "Bicicleta Urbana" || len(e.Componentes) != 2 {
 		t.Fatalf("estrutura mal mapeada: %+v", e)
+	}
+	if !reflect.DeepEqual(codigos, []string{"M001", "M002"}) {
+		t.Fatalf("materiais pedidos ao estoque = %v", codigos)
+	}
+	m001, m002 := e.Componentes[0], e.Componentes[1]
+	if m002.Material.Codigo != "M002" || *m002.PerdaPercentual != 10 {
+		t.Fatalf("componente mal mapeado: %+v", m002)
+	}
+	// Saldo livre = disponível − reservado: M001 8, M002 30 − 2 = 28.
+	if m001.SaldoLivre != 8 || m002.SaldoLivre != 28 {
+		t.Fatalf("saldo livre = %v / %v", m001.SaldoLivre, m002.SaldoLivre)
+	}
+	// M001 é exclusivo (lista vazia, não nil); M002 também é usado por P002 e P003, em ordem.
+	if m001.TambemUsadoEm == nil || len(m001.TambemUsadoEm) != 0 {
+		t.Fatalf("M001 tambem_usado_em = %#v", m001.TambemUsadoEm)
+	}
+	if !reflect.DeepEqual(m002.TambemUsadoEm, []string{"P002", "P003"}) {
+		t.Fatalf("M002 tambem_usado_em = %v", m002.TambemUsadoEm)
 	}
 }
 
-// Assim como em BuscarPorCodigo, os erros são genéricos (o openapi pede 404 com schema Erro).
+func TestObterEstruturaProdutoSemEstoque(t *testing.T) {
+	uc, m := novaObtencaoEstrutura()
+	m.estoque.BuscarPorMateriaisFn = nil // nenhum registro de estoque → saldo 0
+	e, err := uc.ObterEstrturaProduto("P001")
+	if err != nil {
+		t.Fatalf("erro inesperado: %v", err)
+	}
+	for _, c := range e.Componentes {
+		if c.SaldoLivre != 0 {
+			t.Fatalf("%s sem estoque deveria ter saldo 0, veio %v", c.Material.Codigo, c.SaldoLivre)
+		}
+	}
+}
+
+func TestObterEstruturaProdutoSemEstrutura(t *testing.T) {
+	uc, m := novaObtencaoEstrutura()
+	m.estrutura.BuscarEstruturaPorCodigoFn = func(string) (model.EstruturaProduto, error) {
+		return model.EstruturaProduto{}, gorm.ErrRecordNotFound
+	}
+	e, err := uc.ObterEstrturaProduto("P001")
+	if err != nil {
+		t.Fatalf("produto sem estrutura deveria responder vazio, veio erro %v", err)
+	}
+	if e.Produto.Codigo != "P001" || len(e.Componentes) != 0 {
+		t.Fatalf("estrutura = %+v", e)
+	}
+}
+
 func TestObterEstruturaProdutoErros(t *testing.T) {
 	casos := []struct {
-		nome   string
-		codigo string
-		err    error
+		nome    string
+		codigo  string
+		ajustar func(m *estruturaMocks)
+		status  int // 0 = erro genérico do repositório
+		cod     string
 	}{
-		{"código vazio", "", nil},
-		{"não encontrada", "P999", gorm.ErrRecordNotFound},
-		{"erro do banco", "P001", errBanco},
+		{"código vazio", "", func(m *estruturaMocks) {
+			m.produto.BuscarPorCodigoFn = func(string) (model.Produto, error) {
+				t.Fatal("código vazio não deveria consultar o repositório")
+				return model.Produto{}, nil
+			}
+		}, http.StatusBadRequest, "CODIGO_OBRIGATORIO"},
+		{"produto não encontrado", "P999", func(m *estruturaMocks) {
+			m.produto.BuscarPorCodigoFn = func(string) (model.Produto, error) { return model.Produto{}, gorm.ErrRecordNotFound }
+		}, http.StatusNotFound, "PRODUTO_NAO_ENCONTRADO"},
+		{"erro ao buscar produto", "P001", func(m *estruturaMocks) {
+			m.produto.BuscarPorCodigoFn = func(string) (model.Produto, error) { return model.Produto{}, errBanco }
+		}, 0, ""},
+		{"erro ao buscar estrutura", "P001", func(m *estruturaMocks) {
+			m.estrutura.BuscarEstruturaPorCodigoFn = func(string) (model.EstruturaProduto, error) { return model.EstruturaProduto{}, errBanco }
+		}, 0, ""},
+		{"erro ao buscar estoque", "P001", func(m *estruturaMocks) {
+			m.estoque.BuscarPorMateriaisFn = func([]string) ([]model.Estoque, error) { return nil, errBanco }
+		}, 0, ""},
+		{"erro ao listar estruturas", "P001", func(m *estruturaMocks) {
+			m.estrutura.ListarFn = func() ([]model.EstruturaProduto, error) { return nil, errBanco }
+		}, 0, ""},
 	}
 	for _, c := range casos {
 		t.Run(c.nome, func(t *testing.T) {
-			repo := &mocks.EstruturaRepo{BuscarEstruturaPorCodigoFn: func(string) (model.EstruturaProduto, error) {
-				if c.err == nil {
-					t.Fatal("código vazio não deveria consultar o repositório")
-				}
-				return model.EstruturaProduto{}, c.err
-			}}
-			if _, err := NewObterEstruturaProduto(repo).ObterEstrturaProduto(c.codigo); err == nil {
-				t.Fatal("esperava erro")
+			uc, m := novaObtencaoEstrutura()
+			c.ajustar(m)
+			_, err := uc.ObterEstrturaProduto(c.codigo)
+			if c.status != 0 {
+				testutil.ExigirErro(t, err, c.status, c.cod)
+			} else if !errors.Is(err, errBanco) {
+				t.Fatalf("esperava o erro do repositório, veio %v", err)
 			}
 		})
 	}

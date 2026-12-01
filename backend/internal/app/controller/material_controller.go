@@ -4,6 +4,7 @@ import (
 	"ciclobits/internal/app/dto"
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
+	"ciclobits/internal/app/persistence/repository"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -11,7 +12,7 @@ import (
 
 // materiaisListador é a interface (lado consumidor) do use case usado pelo controller.
 type materiaisListador interface {
-	Listar() ([]entity.MaterialEntity, error)
+	Listar(filtro repository.FiltroMateriais) ([]entity.MaterialEntity, error)
 }
 
 type MaterialController struct {
@@ -24,13 +25,11 @@ func NewMaterialController(
 	return &MaterialController{listar: listar}
 }
 
+// Listar atende GET /materiais?tipo=.
 func (mc *MaterialController) Listar(c *gin.Context) {
-	materiais, err := mc.listar.Listar()
-
+	materiais, err := mc.listar.Listar(repository.FiltroMateriais{Tipo: c.Query("tipo")})
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"erro": err.Error(),
-		})
+		responderErro(c, err)
 		return
 	}
 

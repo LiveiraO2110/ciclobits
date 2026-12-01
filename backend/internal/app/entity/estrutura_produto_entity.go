@@ -13,4 +13,8 @@ type ComponenteEntity struct {
 	Material        MaterialEntity
 	Quantidade      float64
 	PerdaPercentual *float64
+
+	// Preenchidos apenas por GET /produtos/{codigo}/estrutura.
+	SaldoLivre    float64
+	TambemUsadoEm []string
 }

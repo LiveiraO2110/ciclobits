@@ -2,25 +2,30 @@ package usecase
 
 import (
 	"errors"
-	"strings"
 	"testing"
 
 	"ciclobits/internal/app/persistence/model"
+	"ciclobits/internal/app/persistence/repository"
 	"ciclobits/internal/testutil"
 	"ciclobits/internal/testutil/mocks"
 )
 
 func TestListarRecursos(t *testing.T) {
-	repo := &mocks.RecursoRepo{ListarFn: func() ([]model.Recurso, error) {
+	var recebido repository.FiltroRecursos
+	repo := &mocks.RecursoRepo{ListarFn: func(f repository.FiltroRecursos) ([]model.Recurso, error) {
+		recebido = f
 		return []model.Recurso{
 			{Codigo: "R01", Descricao: "Corte", Tipo: "maquina", CapacidadeHorasDia: 8, Status: model.RecursoDisponivel, LinhaCodigo: testutil.Ptr("L1")},
 			{Codigo: "R09", Descricao: "Inspeção", Tipo: "posto", CapacidadeHorasDia: 4.5, Status: model.RecursoManutencao},
 		}, nil
 	}}
 
-	recursos, err := NewListarRecursos(repo).Listar()
+	recursos, err := NewListarRecursos(repo).Listar(repository.FiltroRecursos{Linha: "L1"})
 	if err != nil {
 		t.Fatalf("erro inesperado: %v", err)
+	}
+	if recebido.Linha != "L1" {
+		t.Fatalf("filtro repassado = %+v", recebido)
 	}
 	if len(recursos) != 2 {
 		t.Fatalf("esperava 2 recursos, veio %d", len(recursos))
@@ -37,12 +42,10 @@ func TestListarRecursos(t *testing.T) {
 	}
 }
 
-// O contrato (GET /recursos) responde 200 com lista vazia quando não há recursos,
-// mas o use case atual devolve erro. O teste documenta o comportamento atual.
-func TestListarRecursosVazioRetornaErro(t *testing.T) {
-	recursos, err := NewListarRecursos(&mocks.RecursoRepo{}).Listar()
-	if err == nil || !strings.Contains(err.Error(), "Nenhum recurso") {
-		t.Fatalf("esperava erro de lista vazia, veio %v", err)
+func TestListarRecursosVazio(t *testing.T) {
+	recursos, err := NewListarRecursos(&mocks.RecursoRepo{}).Listar(repository.FiltroRecursos{})
+	if err != nil {
+		t.Fatalf("lista vazia não é erro: %v", err)
 	}
 	if recursos == nil || len(recursos) != 0 {
 		t.Fatalf("esperava lista vazia não nil, veio %v", recursos)
@@ -50,9 +53,9 @@ func TestListarRecursosVazioRetornaErro(t *testing.T) {
 }
 
 func TestListarRecursosErroDoRepositorio(t *testing.T) {
-	repo := &mocks.RecursoRepo{ListarFn: func() ([]model.Recurso, error) { return nil, errors.New("falha no banco") }}
-	_, err := NewListarRecursos(repo).Listar()
-	if err == nil || !strings.Contains(err.Error(), "falha no banco") {
-		t.Fatalf("esperava erro com a causa original, veio %v", err)
+	falha := errors.New("falha no banco")
+	repo := &mocks.RecursoRepo{ListarFn: func(repository.FiltroRecursos) ([]model.Recurso, error) { return nil, falha }}
+	if _, err := NewListarRecursos(repo).Listar(repository.FiltroRecursos{}); !errors.Is(err, falha) {
+		t.Fatalf("esperava o erro do repositório, veio %v", err)
 	}
 }
