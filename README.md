@@ -99,7 +99,8 @@ cp .env.example .env
 | `BACKEND_PORT` | `8080` | Porta da API no host |
 | `FRONTEND_PORT` | `5173` | Porta do frontend no host |
 | `DB_DSN` | `/app/dados/ciclobits.db` | Arquivo SQLite dentro do container |
-| `DATA_REFERENCIA` | `2026-11-11` | "Hoje" do sistema para as regras de negócio (AAAA-MM-DD) |
+| `TZ` | `America/Sao_Paulo` | Fuso horário usado para determinar a data atual |
+| `DATA_REFERENCIA` | data atual do sistema | Opcional; use `AAAA-MM-DD` para fixar "hoje" nas regras de negócio |
 | `GIN_MODE` | `release` | `debug` ou `release` |
 
 ### Sem Docker

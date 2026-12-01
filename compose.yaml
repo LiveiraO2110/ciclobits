@@ -5,7 +5,8 @@ services:
     build: ./backend
     environment:
       DB_DSN: ${DB_DSN:-/app/dados/ciclobits.db}
-      DATA_REFERENCIA: ${DATA_REFERENCIA:-2026-11-11}
+      DATA_REFERENCIA: ${DATA_REFERENCIA:-}
+      TZ: ${TZ:-America/Sao_Paulo}
       GIN_MODE: ${GIN_MODE:-release}
       PORT: 8080
     ports:

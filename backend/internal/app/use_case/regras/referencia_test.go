@@ -8,14 +8,16 @@ import (
 )
 
 func TestDataReferencia(t *testing.T) {
+	agora := time.Now()
+	hoje := testutil.Data(agora.Format(layoutData))
 	casos := []struct {
 		nome     string
 		env      string
 		esperado time.Time
 	}{
 		{"usa a variável de ambiente", "2026-12-01", testutil.Data("2026-12-01")},
-		{"sem variável usa a data do seed", "", testutil.Data("2026-11-11")},
-		{"valor inválido usa a data do seed", "11/11/2026", testutil.Data("2026-11-11")},
+		{"sem variável usa a data atual", "", hoje},
+		{"valor inválido usa a data atual", "11/11/2026", hoje},
 	}
 	for _, c := range casos {
 		t.Run(c.nome, func(t *testing.T) {

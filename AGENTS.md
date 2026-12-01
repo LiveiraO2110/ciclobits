@@ -65,7 +65,7 @@ Cada módulo em `bootstrap/modules/` expõe apenas o campo `Controller` e está 
 
 - `internal/app/erro`: erro de aplicação no formato do schema `Erro`. Use cases retornam `erro.RequisicaoInvalida` (400), `NaoEncontrado` (404), `Conflito` (409) ou `RegraDeNegocio` (422); o controller responde com `responderErro(c, err)` (`controller/resposta.go`). Qualquer outro erro vira 500.
 - `internal/app/use_case/regras`: regras usadas por mais de um use case — data de referência, necessidade de material, saldo livre, status/transições de ordem, carga da linha e o `Cenario` (pedidos + ordens + estrutura + estoque) que calcula `atrasada`, `dias_de_folga`, `aviso_material` e as faltas por pedido (reserva do saldo livre por prazo de entrega). Reutilize-o em `/necessidades` e `/pedidos`.
-- Data de referência: variável `DATA_REFERENCIA` (AAAA-MM-DD) no `.env`; se ausente, `2026-11-11` (data do seed). Nunca use `time.Now()` para regras de negócio.
+- Data de referência: variável opcional `DATA_REFERENCIA` (AAAA-MM-DD) no `.env`; se ausente, usa a data atual no fuso local do sistema (Docker: `TZ`, padrão `America/Sao_Paulo`). Use `regras.DataReferencia()` nas regras de negócio.
 
 A modelagem do banco ainda **não está definida**: não documente tabelas/colunas aqui nem no README até a equipe fechar o modelo.
 
