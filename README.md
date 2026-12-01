@@ -10,6 +10,13 @@ O sistema tem como objetivo auxiliar no planejamento, organização e acompanham
 
 A aplicação permitirá acompanhar o andamento da fabricação, calcular a necessidade de materiais, verificar a disponibilidade de estoque e organizar a programação da produção, considerando os prazos de entrega e a capacidade produtiva.
 
+## Integrantes
+- Gabriel Oliveira Schwerz
+- Leonardo André Müller
+- Lucas Eduardo Garth
+- Alan Werner
+- Heloiza Dettenborn
+
 ## Tecnologias utilizadas
 
 O projeto será desenvolvido utilizando as seguintes tecnologias:
