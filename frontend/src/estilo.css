@@ -73,7 +73,7 @@ small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35;
 .tabela td strong.texto-verde { color: #087b36; }
 .tabela td small { margin-top: 2px; }
 .pedidos-tabela { margin-right: 40px; }
-.ordens-pedido a { display: grid; justify-items: center; width: max-content; margin: 0 auto 2px; text-decoration: none; color: inherit; }
+.ordens-pedido .ordem-vinculada { display: grid; justify-items: center; width: max-content; margin: 0 auto 2px; text-decoration: none; color: inherit; }
 .etiqueta { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; line-height: 1.15; font-weight: 600; white-space: nowrap; vertical-align: middle; }
 .etiqueta.cinza { color: #455267; background: #f0f1f4; }
 .etiqueta.verde { color: #087333; background: #d8fbe6; }

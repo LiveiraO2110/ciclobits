@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { api } from './api.js'
-import { data, numero, situacaoOrdem } from './formatos.js'
+import { data, numero, podeGerarOrdem, situacaoOrdem } from './formatos.js'
 import { usarRequisicao } from './requisicao.js'
 import CabecalhoPagina from './CabecalhoPagina.vue'
 import Etiqueta from './Etiqueta.vue'
@@ -58,7 +58,8 @@ async function criar() {
         <td>{{ data(p.data_entrega) }}<small v-if="p.dias_para_entrega != null">{{ p.dias_para_entrega < 0 ? 'há ' : 'em ' }}{{ Math.abs(p.dias_para_entrega) }} dia(s)</small></td>
         <td><Etiqueta v-if="p.materiais" :valor="p.materiais" /><span v-else>—</span></td>
         <td class="ordens-pedido">
-          <router-link v-for="o in p.ordens" :key="o.numero" :to="{ path: '/ordens', query: { ordem: o.numero } }"><strong>{{ o.numero }}</strong><Etiqueta :valor="situacaoOrdem(o)" /></router-link>
+          <router-link v-for="o in p.ordens" :key="o.numero" class="ordem-vinculada" :to="{ path: '/ordens', query: { ordem: o.numero } }"><strong>{{ o.numero }}</strong><Etiqueta :valor="situacaoOrdem(o)" /></router-link>
+          <v-btn v-if="podeGerarOrdem(p)" color="primary" variant="outlined" :to="{ path: '/ordens', query: { gerar: p.numero } }">Gerar ordem</v-btn>
         </td>
       </tr>
       <tr v-if="!exibidos.length && !ocupada"><td colspan="8">Nenhum pedido para este filtro.</td></tr>

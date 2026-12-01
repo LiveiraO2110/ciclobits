@@ -1,8 +1,8 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { api, chave } from './api.js'
-import { data, dia, dataISO, ordemAberta, situacaoOrdem } from './formatos.js'
+import { data, dia, dataISO, ordemAberta, podeGerarOrdem, situacaoOrdem } from './formatos.js'
 import { usarRequisicao } from './requisicao.js'
 import CabecalhoPagina from './CabecalhoPagina.vue'
 import Etiqueta from './Etiqueta.vue'
@@ -10,6 +10,7 @@ import Filtros from './Filtros.vue'
 import Janela from './Janela.vue'
 
 const rota = useRoute()
+const roteador = useRouter()
 const ordens = ref([])
 const linhas = ref([])
 const produtos = ref([])
@@ -19,6 +20,7 @@ const filtro = ref('')
 const aberta = ref(false)
 const modo = ref('')
 const atual = ref(null)
+const pedidoOrigem = ref(null)
 const form = ref({})
 const tela = usarRequisicao()
 const gravacao = usarRequisicao()
@@ -51,7 +53,15 @@ async function carregar() {
   const dados = await tela.executar(() => Promise.all([api('/ordens-producao'), api('/linhas-producao')]))
   if (dados) [ordens.value, linhas.value] = dados
 }
-onMounted(carregar)
+onMounted(async () => {
+  await carregar()
+  if (typeof rota.query.gerar === 'string') {
+    const numero = rota.query.gerar
+    const { gerar, ...query } = rota.query
+    await roteador.replace({ query })
+    await nova(numero)
+  }
+})
 
 function iniciar(tipo, ordem = null) {
   modo.value = tipo
@@ -64,14 +74,22 @@ async function referenciaSistema() {
   if (!referencia.value) throw new Error('A data de referência do sistema está indisponível.')
   return referencia.value
 }
-async function nova() {
+async function nova(numeroPedido = '') {
   const dados = await tela.executar(() => Promise.all([api('/produtos?ativo=true'), api('/pedidos?status=aceito&atendivel=true'), referenciaSistema()]))
   if (!dados) return
   produtos.value = dados[0].filter(p => p.ativo !== false)
   pedidos.value = dados[1]
-  const p = produtos.value[0]
-  form.value = { produto: p?.codigo || '', pedido: '', quantidade_planejada: p?.lote_minimo || 1, linha: p?.linha || linhas.value[0]?.codigo || '',
-    prioridade: 'normal', data_inicio_prevista: dados[2], data_fim_prevista: dados[2], observacao: '' }
+  const pedido = pedidos.value.find(p => p.numero === numeroPedido)
+  const p = numeroPedido ? produtos.value.find(p => p.codigo === pedido?.produto) : produtos.value[0]
+  if (numeroPedido && (!pedido || !p || !podeGerarOrdem(pedido))) {
+    erro.value = 'Este pedido não está disponível para gerar uma ordem de produção.'
+    return
+  }
+  pedidoOrigem.value = pedido || null
+  form.value = { produto: p?.codigo || '', pedido: pedido?.numero || '',
+    quantidade_planejada: Math.max(p?.lote_minimo || 1, pedido?.quantidade_a_produzir || 0),
+    linha: p?.linha || linhas.value[0]?.codigo || '', prioridade: pedido?.prioridade || 'normal',
+    data_inicio_prevista: dados[2], data_fim_prevista: dados[2], observacao: '' }
   sugerirFim()
   iniciar('criar')
 }
@@ -122,7 +140,7 @@ watch(() => [rota.query.ordem, ordens.value], async ([numero]) => {
 </script>
 
 <template>
-  <CabecalhoPagina><v-btn color="primary" @click="nova">+ Nova ordem</v-btn></CabecalhoPagina>
+  <CabecalhoPagina><v-btn color="primary" @click="nova()">+ Nova ordem</v-btn></CabecalhoPagina>
   <v-progress-linear v-if="ocupada" indeterminate color="primary" />
   <v-alert v-if="erro" class="erro" type="error" variant="tonal">{{ erro }}</v-alert>
   <v-card class="painel painel-ordens">
@@ -163,8 +181,8 @@ watch(() => [rota.query.ordem, ordens.value], async ([numero]) => {
 
     <div v-else class="formulario">
       <template v-if="modo === 'criar'">
-        <label>Produto <select v-model="form.produto" required @change="trocarProduto"><option value="" disabled>Selecione um produto</option><option v-for="p in produtos" :key="p.codigo" :value="p.codigo">{{ p.descricao }} · {{ p.codigo }}</option></select></label>
-        <label>Pedido vinculado (opcional) <select v-model="form.pedido"><option value="">Nenhum — ordem para estoque</option><option v-for="p in vinculaveis" :key="p.numero" :value="p.numero">{{ p.numero }} · {{ p.cliente }}</option></select></label>
+        <label>Produto <select v-model="form.produto" :disabled="!!pedidoOrigem" required @change="trocarProduto"><option value="" disabled>Selecione um produto</option><option v-for="p in produtos" :key="p.codigo" :value="p.codigo">{{ p.descricao }} · {{ p.codigo }}</option></select></label>
+        <label>{{ pedidoOrigem ? 'Pedido vinculado' : 'Pedido vinculado (opcional)' }} <select v-model="form.pedido" :disabled="!!pedidoOrigem"><option value="">Nenhum — ordem para estoque</option><option v-for="p in vinculaveis" :key="p.numero" :value="p.numero">{{ p.numero }} · {{ p.cliente }}</option></select></label>
         <label>Quantidade planejada <input v-model.number="form.quantidade_planejada" type="number" :min="produto?.lote_minimo || 1" required @input="sugerirFim"><small v-if="produto">Lote mínimo: {{ produto.lote_minimo }} un</small></label>
       </template>
       <div v-if="modo === 'editar'" class="campo linha-inteira">Prioridade<Filtros v-model="form.prioridade" :opcoes="prioridades" /></div>

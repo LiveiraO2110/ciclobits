@@ -17,5 +17,9 @@ export const cor = valor => ({
 })[valor] || 'cinza'
 export const situacaoOrdem = ordem => ordem.atrasada ? 'atrasada' : ordem.status
 export const ordemAberta = ordem => !['concluida', 'cancelada'].includes(ordem.status)
+export const podeGerarOrdem = pedido => pedido.materiais === 'atendivel'
+  && pedido.status === 'aceito'
+  && pedido.quantidade_a_produzir > 0
+  && !pedido.ordens?.some(ordemAberta)
 export const unidade = valor => valor === 'L' ? valor : valor?.toLowerCase()
 export const soma = (lista, campo) => lista.reduce((total, item) => total + (item[campo] || 0), 0)
