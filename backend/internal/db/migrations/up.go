@@ -11,7 +11,6 @@ import (
 	"log"
 
 	"ciclobits/data/seed"
-	"ciclobits/internal/app/persistence/model"
 	"ciclobits/internal/db"
 
 	"github.com/joho/godotenv"
@@ -27,20 +26,7 @@ func main() {
 
 	database := db.NewDb()
 
-	err := database.AutoMigrate(
-		&model.LinhaProducao{},
-		&model.Recurso{},
-		&model.Material{},
-		&model.Produto{},
-		&model.RoteiroEtapa{},
-		&model.EstruturaProduto{},
-		&model.Componente{},
-		&model.Estoque{},
-		&model.Pedido{},
-		&model.OrdemProducao{},
-		&model.Apontamento{},
-	)
-	if err != nil {
+	if err := db.Migrar(database); err != nil {
 		log.Fatal("erro na migração: ", err)
 	}
 	log.Println("tabelas criadas/atualizadas")
