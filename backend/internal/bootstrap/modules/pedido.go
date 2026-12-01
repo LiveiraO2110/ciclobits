@@ -15,12 +15,13 @@ type Pedido struct {
 func NewPedido(db *gorm.DB) *Pedido {
 	repo := repository.NewPedidoRepository(db)
 	produtoRepo := repository.NewProdutoRepository(db)
+	cenario := novoCarregadorCenario(db)
 
 	return &Pedido{
 		Controller: controller.NewPedidoController(
-			usecase.NewListarPedidos(repo),
-			usecase.NewCriarPedido(repo, produtoRepo),
-			usecase.NewObterPedido(repo),
+			usecase.NewListarPedidos(cenario),
+			usecase.NewCriarPedido(repo, produtoRepo, cenario),
+			usecase.NewObterPedido(cenario),
 		),
 	}
 }
