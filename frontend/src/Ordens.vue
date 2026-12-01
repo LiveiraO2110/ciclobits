@@ -65,7 +65,7 @@ async function referenciaSistema() {
   return referencia.value
 }
 async function nova() {
-  const dados = await tela.executar(() => Promise.all([api('/produtos?ativo=true'), api('/pedidos?status=pendente,em_producao'), referenciaSistema()]))
+  const dados = await tela.executar(() => Promise.all([api('/produtos?ativo=true'), api('/pedidos?status=aceito&atendivel=true'), referenciaSistema()]))
   if (!dados) return
   produtos.value = dados[0].filter(p => p.ativo !== false)
   pedidos.value = dados[1]

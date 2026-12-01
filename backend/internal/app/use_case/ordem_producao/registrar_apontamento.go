@@ -12,17 +12,19 @@ import (
 
 // RegistrarApontamento registra um apontamento de produção em uma ordem (POST /ordens-producao/{numero}/apontamentos).
 type RegistrarApontamento struct {
-	repo      apontamentoRepositorio
-	ordemRepo ordemRepositorio
-	cenario   carregadorCenario
+	repo       apontamentoRepositorio
+	ordemRepo  ordemRepositorio
+	pedidoRepo pedidoRepositorio
+	cenario    carregadorCenario
 }
 
 func NewRegistrarApontamento(
 	repo apontamentoRepositorio,
 	ordemRepo ordemRepositorio,
+	pedidoRepo pedidoRepositorio,
 	cenario carregadorCenario,
 ) *RegistrarApontamento {
-	return &RegistrarApontamento{repo: repo, ordemRepo: ordemRepo, cenario: cenario}
+	return &RegistrarApontamento{repo: repo, ordemRepo: ordemRepo, pedidoRepo: pedidoRepo, cenario: cenario}
 }
 
 type NovoApontamento struct {
@@ -91,6 +93,12 @@ func (r *RegistrarApontamento) Registrar(numero string, novo NovoApontamento) (e
 
 	if err := r.repo.RegistrarComOrdens(apontamento, ordens...); err != nil {
 		return entity.OrdemProducaoEntity{}, err
+	}
+	// Primeira produção de uma ordem vinculada: o pedido passa a em_producao.
+	if ordem.PedidoNumero != nil {
+		if err := avancarPedido(r.pedidoRepo, *ordem.PedidoNumero, model.PedidoEmProducao); err != nil {
+			return entity.OrdemProducaoEntity{}, err
+		}
 	}
 
 	return ordemCalculada(r.cenario, numero)

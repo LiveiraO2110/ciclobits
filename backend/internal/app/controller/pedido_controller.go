@@ -8,6 +8,7 @@ import (
 	usecase "ciclobits/internal/app/use_case/pedido"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -15,7 +16,7 @@ import (
 
 // Interfaces (lado consumidor) dos use cases usados pelo controller.
 type pedidosListador interface {
-	Listar(status []string) ([]entity.PedidoDetalheEntity, error)
+	Listar(status []string, atendivel *bool) ([]entity.PedidoDetalheEntity, error)
 }
 
 type pedidoCriador interface {
@@ -40,7 +41,7 @@ func NewPedidoController(
 	return &PedidoController{listar: listar, criar: criar, obter: obter}
 }
 
-// Listar atende GET /pedidos?status=a,b.
+// Listar atende GET /pedidos?status=a,b&atendivel=true.
 func (pc *PedidoController) Listar(c *gin.Context) {
 	// status aceita "a,b" (style form, explode false) e também status=a&status=b.
 	var status []string
@@ -52,7 +53,18 @@ func (pc *PedidoController) Listar(c *gin.Context) {
 		}
 	}
 
-	pedidos, err := pc.listar.Listar(status)
+	var atendivel *bool
+	if valor, ok := c.GetQuery("atendivel"); ok {
+		v, err := strconv.ParseBool(valor)
+		if err != nil {
+			responderErro(c, erro.RequisicaoInvalida("ATENDIVEL_INVALIDO", "Parâmetro atendivel inválido: use true ou false.",
+				erro.Detalhe{Campo: "atendivel", Mensagem: "valor '" + valor + "' não é booleano"}))
+			return
+		}
+		atendivel = &v
+	}
+
+	pedidos, err := pc.listar.Listar(status, atendivel)
 	if err != nil {
 		responderErro(c, err)
 		return

@@ -59,6 +59,10 @@ paths:
       description: |
         Ordenados por `data_entrega` crescente (empate pelo `numero`).
         `status` fora de `StatusPedido` responde 400 (código `STATUS_INVALIDO`).
+        `atendivel` filtra pela situação de materiais (`true` = `materiais` `atendivel`,
+        `false` = `falta_material`); pedidos encerrados (sem `materiais`) ficam de fora quando informado.
+        Valor não booleano responde 400 (`ATENDIVEL_INVALIDO`). Ex.: o modal de nova ordem usa
+        `?status=aceito&atendivel=true`.
       operationId: listarPedidos
       parameters:
         - name: status
@@ -70,6 +74,11 @@ paths:
               $ref: '#/components/schemas/StatusPedido'
           style: form
           explode: false
+        - name: atendivel
+          in: query
+          description: Filtra pela situação de materiais calculada (`true` = atendível, `false` = falta material).
+          schema:
+            type: boolean
       responses:
         '200':
           description: Lista de pedidos
@@ -85,8 +94,8 @@ paths:
       tags: [Pedidos]
       summary: Cria um pedido
       description: |
-        O pedido é sempre criado com status `pendente`. Erros de regra de negócio (422):
-        `PEDIDO_STATUS_INICIAL_INVALIDO` (status informado diferente de `pendente`),
+        O pedido é sempre criado com status `aceito`. Erros de regra de negócio (422):
+        `PEDIDO_STATUS_INICIAL_INVALIDO` (status informado diferente de `aceito`),
         `PRODUTO_INEXISTENTE`, `PRODUTO_INATIVO` e `DATAS_INVALIDAS` (`data_entrega` < `data_pedido`).
       operationId: criarPedido
       requestBody:
@@ -326,7 +335,7 @@ paths:
                   type: array
                   description: |
                     Números dos pedidos a considerar. Vazio ou ausente (ou corpo vazio) = todos os pedidos abertos
-                    (status `pendente` e `em_producao`).
+                    (status `aceito`, `pendente` e `em_producao`).
                   items:
                     type: string
                     example: PED-0001
@@ -387,6 +396,7 @@ paths:
         Cria a ordem com status `planejada`, `quantidade_produzida` = 0 e `data_emissao` = data de referência.
         `pedido` nulo = ordem para estoque. A ordem entra no fim da sequência da linha.
         A ordem é aceita mesmo com falta de material (a resposta traz `aviso_material`).
+        Se o pedido vinculado está `aceito`, ele passa a `pendente`.
       operationId: criarOrdem
       requestBody:
         required: true
@@ -484,6 +494,7 @@ paths:
         Soma `quantidade_produzida` e `quantidade_refugada` aos totais da ordem.
         Refugo não conta como produzido.
         - A primeira quantidade produzida muda o status para `em_producao`.
+        - Se a ordem tem pedido `aceito` ou `pendente`, o pedido passa a `em_producao`.
         - Ao completar `quantidade_planejada` a ordem vira `concluida` e `data_conclusao` recebe a `data` do apontamento.
         - `quantidade_produzida` não pode exceder o restante da ordem.
         - Não aceita ordens `concluida` ou `cancelada`.
@@ -645,7 +656,11 @@ components:
       description: Na interface, `normal` é exibida como "Média".
     StatusPedido:
       type: string
-      enum: [pendente, em_producao, atendido, cancelado]
+      enum: [aceito, pendente, em_producao, atendido, cancelado]
+      description: |
+        Ciclo: `aceito` (criado, sem ordem de produção) → `pendente` (ao criar a primeira ordem vinculada)
+        → `em_producao` (no primeiro apontamento de uma ordem vinculada) → `atendido`. `cancelado` a qualquer momento.
+        As transições automáticas só avançam (nunca regridem nem alteram pedidos encerrados).
     StatusOrdem:
       type: string
       enum: [planejada, liberada, em_producao, concluida, cancelada]
@@ -928,9 +943,9 @@ components:
         status:
           allOf:
             - $ref: '#/components/schemas/StatusPedido'
-          default: pendente
+          default: aceito
           description: |
-            Opcional. Só `pendente` é aceito na criação: outro valor válido de `StatusPedido`
+            Opcional. Só `aceito` é aceito na criação: outro valor válido de `StatusPedido`
             responde 422 (`PEDIDO_STATUS_INICIAL_INVALIDO`); valor fora do domínio responde 400.
     ResumoOrdem:
       type: object

@@ -67,6 +67,11 @@ func (r *PedidoRepository) ProximoNumero() (string, error) {
 	return fmt.Sprintf("PED-%04d", maior+1), nil
 }
 
+// AtualizarStatus grava o novo status do pedido.
+func (r *PedidoRepository) AtualizarStatus(numero, status string) error {
+	return r.db.Model(&model.Pedido{}).Where("numero = ?", numero).Update("status", status).Error
+}
+
 func (r *PedidoRepository) Criar(pedido model.Pedido) error {
 	return r.db.Omit(clause.Associations).Create(&pedido).Error
 }

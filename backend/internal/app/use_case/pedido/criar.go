@@ -38,7 +38,7 @@ type NovoPedido struct {
 	DataPedido  time.Time
 	DataEntrega time.Time
 	Prioridade  string
-	Status      *string // nil = pendente
+	Status      *string // nil = aceito
 }
 
 func (c *CriarPedido) Criar(novo NovoPedido) (entity.PedidoDetalheEntity, error) {
@@ -58,7 +58,7 @@ func (c *CriarPedido) Criar(novo NovoPedido) (entity.PedidoDetalheEntity, error)
 			"Prioridade inválida: use alta, normal ou baixa.",
 			erro.Detalhe{Campo: "prioridade", Mensagem: "valor '" + novo.Prioridade + "' fora do domínio"})
 	}
-	status := model.PedidoPendente
+	status := model.PedidoAceito
 	if novo.Status != nil {
 		status = *novo.Status
 		if !statusPedidoValido(status) {
@@ -85,9 +85,9 @@ func (c *CriarPedido) Criar(novo NovoPedido) (entity.PedidoDetalheEntity, error)
 	}
 
 	// --- 422: regras de negócio --- //
-	if status != model.PedidoPendente {
+	if status != model.PedidoAceito {
 		return entity.PedidoDetalheEntity{}, erro.RegraDeNegocio("PEDIDO_STATUS_INICIAL_INVALIDO",
-			"Um pedido novo só pode ser criado com status pendente.",
+			"Um pedido novo só pode ser criado com status aceito.",
 			erro.Detalhe{Campo: "status", Mensagem: "valor '" + status + "' não permitido na criação"})
 	}
 

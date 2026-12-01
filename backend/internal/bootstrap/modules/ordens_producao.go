@@ -27,7 +27,7 @@ func NewOrdensProducao(db *gorm.DB) *OrdensProducao {
 			usecase.NewObterOrdem(repo, cenario),
 			usecase.NewEditarOrdem(repo, linhaRepo, cenario),
 			usecase.NewListarApontamentos(apontamentoRepo, repo),
-			usecase.NewRegistrarApontamento(apontamentoRepo, repo, cenario),
+			usecase.NewRegistrarApontamento(apontamentoRepo, repo, pedidoRepo, cenario),
 		),
 	}
 }

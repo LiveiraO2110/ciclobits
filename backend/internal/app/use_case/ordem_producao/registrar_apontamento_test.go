@@ -39,6 +39,27 @@ func TestRegistrarApontamentoParcial(t *testing.T) {
 	}
 }
 
+func TestRegistrarApontamentoAvancaPedido(t *testing.T) {
+	casos := []struct{ antes, depois string }{
+		{model.PedidoAceito, model.PedidoEmProducao},
+		{model.PedidoPendente, model.PedidoEmProducao},
+		{model.PedidoEmProducao, model.PedidoEmProducao},
+		{model.PedidoCancelado, model.PedidoCancelado},
+	}
+	for _, c := range casos {
+		a := novoAmbiente()
+		p := a.pedidos["PV-001"] // OP-0002 é do PV-001
+		p.Status = c.antes
+		a.pedidos["PV-001"] = p
+		if _, err := a.registrar().Registrar("OP-0002", NovoApontamento{Data: testutil.Data("2026-11-18"), QuantidadeProduzida: 1}); err != nil {
+			t.Fatalf("%s: erro inesperado: %v", c.antes, err)
+		}
+		if got := a.pedidos["PV-001"].Status; got != c.depois {
+			t.Errorf("%s: pedido ficou %s, esperado %s", c.antes, got, c.depois)
+		}
+	}
+}
+
 func TestRegistrarApontamentoConcluiOrdem(t *testing.T) {
 	a := novoAmbiente()
 	dia := testutil.Data("2026-11-12")

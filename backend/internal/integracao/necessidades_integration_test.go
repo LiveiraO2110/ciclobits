@@ -215,7 +215,7 @@ func TestIntegracaoNecessidades_NaoAlteraDados(t *testing.T) {
 	ler := func() totais {
 		var r totais
 		a.db.Raw("SELECT SUM(quantidade_disponivel), SUM(quantidade_reservada) FROM estoques").Row().Scan(&r.Disponivel, &r.Reservada)
-		a.db.Raw("SELECT COUNT(*) FROM pedidos WHERE status IN ('pendente', 'em_producao')").Row().Scan(&r.Pedidos)
+		a.db.Raw("SELECT COUNT(*) FROM pedidos WHERE status IN ('aceito', 'pendente', 'em_producao')").Row().Scan(&r.Pedidos)
 		return r
 	}
 	antes := ler()

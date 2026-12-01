@@ -59,6 +59,26 @@ func TestCriarOrdem(t *testing.T) {
 	}
 }
 
+func TestCriarOrdemAvancaPedidoAceito(t *testing.T) {
+	casos := []struct{ antes, depois string }{
+		{model.PedidoAceito, model.PedidoPendente},
+		{model.PedidoPendente, model.PedidoPendente},
+		{model.PedidoEmProducao, model.PedidoEmProducao},
+	}
+	for _, c := range casos {
+		a := novoAmbiente()
+		p := a.pedidos["PV-001"]
+		p.Status = c.antes
+		a.pedidos["PV-001"] = p
+		if _, err := a.criar().Criar(novaOrdemValida()); err != nil {
+			t.Fatalf("%s: erro inesperado: %v", c.antes, err)
+		}
+		if got := a.pedidos["PV-001"].Status; got != c.depois {
+			t.Errorf("%s: pedido ficou %s, esperado %s", c.antes, got, c.depois)
+		}
+	}
+}
+
 func TestCriarOrdemFechaBuracosDaSequencia(t *testing.T) {
 	a := novoAmbiente()
 	op2 := a.ordens["OP-0002"]

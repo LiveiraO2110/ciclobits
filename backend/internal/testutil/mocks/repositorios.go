@@ -78,6 +78,14 @@ func (m *EstoqueRepo) BuscarPorMateriais(codigos []string) ([]model.Estoque, err
 type PedidoRepo struct {
 	ListarFn          func() ([]model.Pedido, error)
 	BuscarPorNumeroFn func(numero string) (model.Pedido, error)
+	AtualizarStatusFn func(numero, status string) error
+}
+
+func (m *PedidoRepo) AtualizarStatus(numero, status string) error {
+	if m.AtualizarStatusFn == nil {
+		return nil
+	}
+	return m.AtualizarStatusFn(numero, status)
 }
 
 func (m *PedidoRepo) Listar() ([]model.Pedido, error) {

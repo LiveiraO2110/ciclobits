@@ -13,6 +13,7 @@ const (
 )
 
 const (
+	PedidoAceito     = "aceito" // criado, ainda sem ordem de produção vinculada
 	PedidoPendente   = "pendente"
 	PedidoEmProducao = "em_producao"
 	PedidoAtendido   = "atendido"

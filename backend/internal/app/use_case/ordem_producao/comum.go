@@ -96,3 +96,27 @@ func resequenciar(abertasDaLinha []model.OrdemProducao, ordem *model.OrdemProduc
 	}
 	return alteradas
 }
+
+// ordemStatusPedido: ordem do ciclo do pedido (aceito → pendente → em_producao).
+var ordemStatusPedido = map[string]int{
+	model.PedidoAceito:     0,
+	model.PedidoPendente:   1,
+	model.PedidoEmProducao: 2,
+}
+
+// avancarPedido leva o pedido ao status informado só se isso for um avanço no ciclo
+// aceito → pendente → em_producao (nunca regride nem mexe em atendido/cancelado).
+func avancarPedido(repo pedidoRepositorio, numero, status string) error {
+	pedido, err := repo.BuscarPorNumero(numero)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	atual, aberto := ordemStatusPedido[pedido.Status]
+	if !aberto || atual >= ordemStatusPedido[status] {
+		return nil
+	}
+	return repo.AtualizarStatus(numero, status)
+}

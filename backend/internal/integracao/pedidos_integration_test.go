@@ -118,7 +118,8 @@ func TestIntegracaoPedidos_FiltroStatus(t *testing.T) {
 	casos := map[string][]string{
 		"/pedidos?status=em_producao":                 {"PED-1001", "PED-1002"},
 		"/pedidos?status=atendido,cancelado":          {"PED-0998", "PED-0999"},
-		"/pedidos?status=pendente&status=em_producao": {"PED-1001", "PED-1005", "PED-1002", "PED-1003", "PED-1004", "PED-1007", "PED-1006"},
+		"/pedidos?status=pendente&status=em_producao": {"PED-1001", "PED-1005", "PED-1002", "PED-1003", "PED-1004", "PED-1006"},
+		"/pedidos?status=aceito":                      {"PED-1007"},
 		"/pedidos?status=":                            {"PED-0998", "PED-1001", "PED-0999", "PED-1005", "PED-1002", "PED-1003", "PED-1004", "PED-1007", "PED-1006"},
 	}
 	for url, esperado := range casos {
@@ -129,6 +130,42 @@ func TestIntegracaoPedidos_FiltroStatus(t *testing.T) {
 
 	e := a.get("/pedidos?status=pendente,entregue").exigirErro(http.StatusBadRequest, "STATUS_INVALIDO")
 	igualSlice(t, "campos do erro", e.campos(), []string{"status"})
+}
+
+func TestIntegracaoPedidos_FiltroAtendivel(t *testing.T) {
+	a := novoAmbiente(t)
+	casos := map[string][]string{
+		// PED-1007 (único aceito no seed) falta M003.
+		"/pedidos?status=aceito&atendivel=true":  {},
+		"/pedidos?status=aceito&atendivel=false": {"PED-1007"},
+		// Encerrados (atendido/cancelado) nunca entram no filtro de atendível.
+		"/pedidos?status=atendido,cancelado&atendivel=true": {},
+	}
+	for url, esperado := range casos {
+		var ps []pedidoResp
+		a.get(url).exigirStatus(http.StatusOK).decodificar(&ps)
+		igualSlice(t, url, numerosPedidos(ps), esperado)
+	}
+
+	var todos, atendiveis []pedidoResp
+	a.get("/pedidos").exigirStatus(http.StatusOK).decodificar(&todos)
+	a.get("/pedidos?atendivel=true").exigirStatus(http.StatusOK).decodificar(&atendiveis)
+	var esperado []string
+	for _, p := range todos {
+		if p.Materiais != nil && *p.Materiais == "atendivel" {
+			esperado = append(esperado, p.Numero)
+		}
+	}
+	igualSlice(t, "atendivel=true", numerosPedidos(atendiveis), esperado)
+
+	// Pedido novo (aceito) com material disponível aparece no filtro do modal de ordens.
+	var novo pedidoResp
+	a.post("/pedidos", corpoPedido()).exigirStatus(http.StatusCreated).decodificar(&novo)
+	var ps []pedidoResp
+	a.get("/pedidos?status=aceito&atendivel=true").exigirStatus(http.StatusOK).decodificar(&ps)
+	igualSlice(t, "aceitos atendíveis após criar", numerosPedidos(ps), []string{novo.Numero})
+
+	a.get("/pedidos?atendivel=talvez").exigirErro(http.StatusBadRequest, "ATENDIVEL_INVALIDO")
 }
 
 func TestIntegracaoPedidos_ObterNaoEncontrado(t *testing.T) {
@@ -151,7 +188,7 @@ func TestIntegracaoPedidos_Criar(t *testing.T) {
 	var p pedidoResp
 	r.decodificar(&p)
 	igual(t, "numero gerado", p.Numero, "PED-1008")
-	igual(t, "status padrão", p.Status, "pendente")
+	igual(t, "status padrão", p.Status, "aceito")
 	igual(t, "quantidade_produzida", p.QuantidadeProduzida, 0)
 	igual(t, "quantidade_a_produzir", p.QuantidadeAProduzir, 2)
 	igual(t, "dias_para_entrega", p.DiasParaEntrega, 1)
@@ -163,8 +200,8 @@ func TestIntegracaoPedidos_Criar(t *testing.T) {
 	a.get("/pedidos/PED-1008").exigirStatus(http.StatusOK).decodificar(&obtido)
 	igualProfundo(t, "GET após criar", obtido, p)
 	var ps []pedidoResp
-	a.get("/pedidos?status=pendente").exigirStatus(http.StatusOK).decodificar(&ps)
-	igual(t, "primeiro pendente", ps[0].Numero, "PED-1008")
+	a.get("/pedidos?status=aceito").exigirStatus(http.StatusOK).decodificar(&ps)
+	igual(t, "primeiro aceito", ps[0].Numero, "PED-1008")
 
 	// O próximo número continua a sequência; número informado é respeitado.
 	var p2 pedidoResp
@@ -172,7 +209,7 @@ func TestIntegracaoPedidos_Criar(t *testing.T) {
 	igual(t, "segundo número gerado", p2.Numero, "PED-1009")
 	corpo := corpoPedido()
 	corpo["numero"] = "PED-5000"
-	corpo["status"] = "pendente"
+	corpo["status"] = "aceito"
 	var p3 pedidoResp
 	a.post("/pedidos", corpo).exigirStatus(http.StatusCreated).decodificar(&p3)
 	igual(t, "número informado", p3.Numero, "PED-5000")
@@ -184,6 +221,7 @@ func TestIntegracaoPedidos_Criar(t *testing.T) {
 	}).exigirStatus(http.StatusCreated)
 	a.get("/pedidos/PED-1008").exigirStatus(http.StatusOK).decodificar(&obtido)
 	igual(t, "ordens após criar OP", len(obtido.Ordens), 1)
+	igual(t, "status após criar OP", obtido.Status, "pendente")
 }
 
 func TestIntegracaoPedidos_CriarComFaltaDeMaterial(t *testing.T) {

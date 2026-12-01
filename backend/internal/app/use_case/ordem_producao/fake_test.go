@@ -124,13 +124,21 @@ func novoAmbiente() *ambiente {
 			return nil
 		},
 	}
-	a.pedidoRepo = &mocks.PedidoRepo{BuscarPorNumeroFn: func(numero string) (model.Pedido, error) {
-		p, ok := a.pedidos[numero]
-		if !ok {
-			return model.Pedido{}, gorm.ErrRecordNotFound
-		}
-		return p, nil
-	}}
+	a.pedidoRepo = &mocks.PedidoRepo{
+		BuscarPorNumeroFn: func(numero string) (model.Pedido, error) {
+			p, ok := a.pedidos[numero]
+			if !ok {
+				return model.Pedido{}, gorm.ErrRecordNotFound
+			}
+			return p, nil
+		},
+		AtualizarStatusFn: func(numero, status string) error {
+			p := a.pedidos[numero]
+			p.Status = status
+			a.pedidos[numero] = p
+			return nil
+		},
+	}
 	a.produtoRepo = &mocks.ProdutoRepo{BuscarPorCodigoFn: func(codigo string) (model.Produto, error) {
 		p, ok := a.produtos[codigo]
 		if !ok {
@@ -201,7 +209,7 @@ func (a *ambiente) listarApontamentos() *ListarApontamentos {
 }
 
 func (a *ambiente) registrar() *RegistrarApontamento {
-	return NewRegistrarApontamento(a.apontamentoRepo, a.ordemRepo, a.cenario())
+	return NewRegistrarApontamento(a.apontamentoRepo, a.ordemRepo, a.pedidoRepo, a.cenario())
 }
 
 // sequencias devolve numero → sequência das ordens gravadas no "banco".

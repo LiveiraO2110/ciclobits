@@ -127,7 +127,7 @@ func MontarCenario(
 
 // PedidoAberto: pedido que ainda pode precisar de produção.
 func PedidoAberto(p entity.PedidoEntity) bool {
-	return p.Status == model.PedidoPendente || p.Status == model.PedidoEmProducao
+	return p.Status == model.PedidoAceito || p.Status == model.PedidoPendente || p.Status == model.PedidoEmProducao
 }
 
 // QuantidadeAProduzir = quantidade − Σ quantidade_produzida das ordens vinculadas (mínimo 0).

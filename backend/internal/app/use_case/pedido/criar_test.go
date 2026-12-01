@@ -34,7 +34,7 @@ func TestCriarPedido(t *testing.T) {
 	}
 	m := a.repo.Criados[0]
 	if m.Numero != "PED-0004" || m.Cliente != "Loja Nova" || m.ProdutoCodigo != "P001" || m.Quantidade != 4 ||
-		m.Prioridade != "alta" || m.Status != model.PedidoPendente ||
+		m.Prioridade != "alta" || m.Status != model.PedidoAceito ||
 		!m.DataPedido.Equal(testutil.Data("2026-11-11")) || !m.DataEntrega.Equal(testutil.Data("2026-11-30")) {
 		t.Fatalf("pedido gravado errado: %+v", m)
 	}
@@ -65,16 +65,16 @@ func TestCriarPedidoAtendivel(t *testing.T) {
 }
 
 func TestCriarPedidoStatus(t *testing.T) {
-	t.Run("pendente explícito", func(t *testing.T) {
+	t.Run("aceito explícito", func(t *testing.T) {
 		a := novoAmbiente()
 		novo := novoPedidoValido()
-		novo.Status = testutil.Ptr("pendente")
+		novo.Status = testutil.Ptr("aceito")
 		p, err := a.criar().Criar(novo)
-		if err != nil || p.Status != model.PedidoPendente {
-			t.Fatalf("esperava pendente, veio %q / %v", p.Status, err)
+		if err != nil || p.Status != model.PedidoAceito {
+			t.Fatalf("esperava aceito, veio %q / %v", p.Status, err)
 		}
 	})
-	for _, s := range []string{"em_producao", "atendido", "cancelado"} {
+	for _, s := range []string{"pendente", "em_producao", "atendido", "cancelado"} {
 		t.Run(s, func(t *testing.T) {
 			a := novoAmbiente()
 			novo := novoPedidoValido()

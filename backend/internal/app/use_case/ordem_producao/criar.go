@@ -15,7 +15,7 @@ import (
 // CriarOrdem cria uma ordem de produção (POST /ordens-producao).
 type CriarOrdem struct {
 	repo        ordemRepositorio
-	pedidoRepo  pedidoBuscador
+	pedidoRepo  pedidoRepositorio
 	produtoRepo produtoBuscador
 	linhaRepo   linhaBuscador
 	cenario     carregadorCenario
@@ -23,7 +23,7 @@ type CriarOrdem struct {
 
 func NewCriarOrdem(
 	repo ordemRepositorio,
-	pedidoRepo pedidoBuscador,
+	pedidoRepo pedidoRepositorio,
 	produtoRepo produtoBuscador,
 	linhaRepo linhaBuscador,
 	cenario carregadorCenario,
@@ -154,6 +154,12 @@ func (c *CriarOrdem) Criar(nova NovaOrdem) (entity.OrdemProducaoEntity, error) {
 	}
 	if len(alteradas) > 0 {
 		if err := c.repo.SalvarVarias(alteradas); err != nil {
+			return entity.OrdemProducaoEntity{}, err
+		}
+	}
+	// Primeira ordem vinculada: o pedido sai de aceito e passa a pendente.
+	if nova.Pedido != nil {
+		if err := avancarPedido(c.pedidoRepo, *nova.Pedido, model.PedidoPendente); err != nil {
 			return entity.OrdemProducaoEntity{}, err
 		}
 	}

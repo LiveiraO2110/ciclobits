@@ -19,7 +19,7 @@ func numerosPedidos(ps []entity.PedidoDetalheEntity) []string {
 }
 
 func TestListarPedidosOrdenadosPorEntrega(t *testing.T) {
-	ps, err := novoAmbiente().listar().Listar(nil)
+	ps, err := novoAmbiente().listar().Listar(nil, nil)
 	if err != nil {
 		t.Fatalf("erro inesperado: %v", err)
 	}
@@ -32,7 +32,7 @@ func TestListarPedidosOrdenadosPorEntrega(t *testing.T) {
 func TestListarPedidosDesempataPorNumero(t *testing.T) {
 	a := novoAmbiente()
 	a.dados.Pedidos[0].DataEntrega = a.dados.Pedidos[1].DataEntrega // PV-001 e PV-002 em 15/11
-	ps, err := a.listar().Listar(nil)
+	ps, err := a.listar().Listar(nil, nil)
 	if err != nil {
 		t.Fatalf("erro inesperado: %v", err)
 	}
@@ -42,7 +42,7 @@ func TestListarPedidosDesempataPorNumero(t *testing.T) {
 }
 
 func TestListarPedidosCamposCalculados(t *testing.T) {
-	ps, err := novoAmbiente().listar().Listar(nil)
+	ps, err := novoAmbiente().listar().Listar(nil, nil)
 	if err != nil {
 		t.Fatalf("erro inesperado: %v", err)
 	}
@@ -85,7 +85,7 @@ func TestListarPedidosCamposCalculados(t *testing.T) {
 func TestListarPedidosSemOrdensTemListaVazia(t *testing.T) {
 	a := novoAmbiente()
 	a.dados.Ordens = nil
-	ps, err := a.listar().Listar(nil)
+	ps, err := a.listar().Listar(nil, nil)
 	if err != nil {
 		t.Fatalf("erro inesperado: %v", err)
 	}
@@ -99,7 +99,7 @@ func TestListarPedidosSemOrdensTemListaVazia(t *testing.T) {
 func TestListarPedidosQuantidadeAProduzirNuncaNegativa(t *testing.T) {
 	a := novoAmbiente()
 	a.dados.Ordens[3].QuantidadeProduzida = 120 // PV-003: 100 pedidas, 120 produzidas
-	ps, _ := a.listar().Listar(nil)
+	ps, _ := a.listar().Listar(nil, nil)
 	for _, p := range ps {
 		if p.Numero == "PV-003" && (p.QuantidadeAProduzir != 0 || p.QuantidadeProduzida != 120) {
 			t.Fatalf("PV-003: produzida %d, a produzir %d", p.QuantidadeProduzida, p.QuantidadeAProduzir)
@@ -110,7 +110,7 @@ func TestListarPedidosQuantidadeAProduzirNuncaNegativa(t *testing.T) {
 func TestListarPedidosPedidoCanceladoSemMateriais(t *testing.T) {
 	a := novoAmbiente()
 	a.dados.Pedidos[0].Status = "cancelado" // PV-001
-	ps, _ := a.listar().Listar(nil)
+	ps, _ := a.listar().Listar(nil, nil)
 	for _, p := range ps {
 		if p.Numero == "PV-001" && p.Materiais != nil {
 			t.Fatalf("pedido cancelado não deveria ter materiais: %v", *p.Materiais)
@@ -130,7 +130,7 @@ func TestListarPedidosFiltroStatus(t *testing.T) {
 		{[]string{}, []string{"PV-003", "PV-002", "PV-001"}},
 	}
 	for _, c := range casos {
-		ps, err := novoAmbiente().listar().Listar(c.status)
+		ps, err := novoAmbiente().listar().Listar(c.status, nil)
 		if err != nil {
 			t.Fatalf("%v: erro inesperado: %v", c.status, err)
 		}
@@ -140,10 +140,34 @@ func TestListarPedidosFiltroStatus(t *testing.T) {
 	}
 }
 
+func TestListarPedidosFiltroAtendivel(t *testing.T) {
+	// PV-002 atendível; PV-001 com falta de material; PV-003 atendido (sem situação de materiais).
+	verdadeiro, falso := true, false
+	casos := []struct {
+		status    []string
+		atendivel *bool
+		esperado  []string
+	}{
+		{nil, &verdadeiro, []string{"PV-002"}},
+		{nil, &falso, []string{"PV-001"}},
+		{[]string{"pendente"}, &verdadeiro, []string{}},
+		{[]string{"em_producao"}, &verdadeiro, []string{"PV-002"}},
+	}
+	for _, c := range casos {
+		ps, err := novoAmbiente().listar().Listar(c.status, c.atendivel)
+		if err != nil {
+			t.Fatalf("%v/%v: erro inesperado: %v", c.status, *c.atendivel, err)
+		}
+		if got := numerosPedidos(ps); !reflect.DeepEqual(got, c.esperado) {
+			t.Errorf("%v/%v: %v, esperado %v", c.status, *c.atendivel, got, c.esperado)
+		}
+	}
+}
+
 func TestListarPedidosStatusInvalido(t *testing.T) {
 	a := novoAmbiente()
 	a.cenarioErr = errors.New("não deveria carregar")
-	_, err := a.listar().Listar([]string{"pendente", "entregue"})
+	_, err := a.listar().Listar([]string{"pendente", "entregue"}, nil)
 	e := testutil.ExigirErro(t, err, http.StatusBadRequest, "STATUS_INVALIDO")
 	testutil.ExigirCampoNoDetalhe(t, e, "status")
 }
@@ -151,7 +175,7 @@ func TestListarPedidosStatusInvalido(t *testing.T) {
 func TestListarPedidosErroDoCenario(t *testing.T) {
 	a := novoAmbiente()
 	a.cenarioErr = errBanco
-	if _, err := a.listar().Listar(nil); !errors.Is(err, errBanco) {
+	if _, err := a.listar().Listar(nil, nil); !errors.Is(err, errBanco) {
 		t.Fatalf("esperava errBanco, veio %v", err)
 	}
 }

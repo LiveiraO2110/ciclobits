@@ -28,7 +28,7 @@ async function calcular() {
   if (calculo) resultado.value = calculo
 }
 onMounted(async () => {
-  const lista = await tela.executar(() => api('/pedidos?status=pendente,em_producao'))
+  const lista = await tela.executar(() => api('/pedidos?status=aceito,pendente,em_producao'))
   if (!lista) return
   pedidos.value = lista
   selecao.value = lista.map(p => p.numero)

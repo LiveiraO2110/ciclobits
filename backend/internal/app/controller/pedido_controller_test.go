@@ -38,10 +38,11 @@ type mockPedidos struct {
 	pedido  entity.PedidoDetalheEntity
 	err     error
 
-	chamado bool
-	status  []string
-	numero  string
-	novo    usecase.NovoPedido
+	chamado   bool
+	status    []string
+	atendivel *bool
+	numero    string
+	novo      usecase.NovoPedido
 }
 
 type (
@@ -50,8 +51,8 @@ type (
 	pedidoObtentorMock  struct{ *mockPedidos }
 )
 
-func (m pedidosListadorMock) Listar(status []string) ([]entity.PedidoDetalheEntity, error) {
-	m.chamado, m.status = true, status
+func (m pedidosListadorMock) Listar(status []string, atendivel *bool) ([]entity.PedidoDetalheEntity, error) {
+	m.chamado, m.status, m.atendivel = true, status, atendivel
 	return m.pedidos, m.err
 }
 
@@ -140,6 +141,35 @@ func TestPedidosListarFiltroStatus(t *testing.T) {
 				t.Fatalf("lista vazia deveria ser [], veio %s", w.Body.String())
 			}
 		})
+	}
+}
+
+func TestPedidosListarFiltroAtendivel(t *testing.T) {
+	verdadeiro, falso := true, false
+	casos := []struct {
+		url       string
+		atendivel *bool
+	}{
+		{"/pedidos", nil},
+		{"/pedidos?status=aceito&atendivel=true", &verdadeiro},
+		{"/pedidos?atendivel=false", &falso},
+	}
+	for _, c := range casos {
+		m := &mockPedidos{}
+		w := executar(t, http.MethodGet, "/pedidos", c.url, "", novoControllerPedidos(m).Listar)
+		exigirStatus(t, w, http.StatusOK)
+		if !reflect.DeepEqual(m.atendivel, c.atendivel) {
+			t.Fatalf("%s: atendivel = %v, esperado %v", c.url, m.atendivel, c.atendivel)
+		}
+	}
+}
+
+func TestPedidosListarAtendivelInvalido(t *testing.T) {
+	m := &mockPedidos{}
+	w := executar(t, http.MethodGet, "/pedidos", "/pedidos?atendivel=talvez", "", novoControllerPedidos(m).Listar)
+	exigirErroJSON(t, w, http.StatusBadRequest, "ATENDIVEL_INVALIDO")
+	if m.chamado {
+		t.Fatal("use case não deveria ser chamado")
 	}
 }
 

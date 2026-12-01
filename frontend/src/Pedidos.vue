@@ -17,14 +17,14 @@ const painel = usarRequisicao()
 const gravacao = usarRequisicao()
 const { erro, ocupada } = painel
 const opcoes = [{ valor: 'pendentes', texto: 'Pendentes' }, { valor: 'atendido', texto: 'Entregues' }, { valor: 'todos', texto: 'Todos' }]
-const exibidos = computed(() => pedidos.value.filter(p => filtro.value === 'todos' || (filtro.value === 'pendentes' ? ['pendente', 'em_producao'].includes(p.status) : p.status === filtro.value)))
+const exibidos = computed(() => pedidos.value.filter(p => filtro.value === 'todos' || (filtro.value === 'pendentes' ? ['aceito', 'pendente', 'em_producao'].includes(p.status) : p.status === filtro.value)))
 async function carregar() {
   const lista = await painel.executar(() => api('/pedidos'))
   if (lista) pedidos.value = [...lista].sort((a, b) => a.data_entrega.localeCompare(b.data_entrega))
 }
 onMounted(carregar)
 async function abrir() {
-  form.value = { numero: '', cliente: '', produto: '', quantidade: null, data_pedido: '', data_entrega: '', prioridade: 'normal', status: 'pendente' }
+  form.value = { numero: '', cliente: '', produto: '', quantidade: null, data_pedido: '', data_entrega: '', prioridade: 'normal', status: 'aceito' }
   const dados = await painel.executar(() => api('/produtos?ativo=true'))
   if (!dados) return
   produtos.value = dados.filter(p => p.ativo !== false)
@@ -73,7 +73,7 @@ async function criar() {
       <label>Data do pedido * <input v-model="form.data_pedido" type="date" required></label>
       <label>Data de entrega * <input v-model="form.data_entrega" :min="form.data_pedido" type="date" required></label>
       <label>Prioridade * <select v-model="form.prioridade"><option value="normal">Normal</option><option value="alta">Alta</option><option value="baixa">Baixa</option></select></label>
-      <label>Status * <select v-model="form.status" disabled><option value="pendente">Pendente</option></select></label>
+      <label>Status * <select v-model="form.status" disabled><option value="aceito">Aceito</option></select></label>
     </div>
     <p class="nota">Cada pedido está vinculado a um único produto. O status inicial será Pendente.</p>
   </Janela>

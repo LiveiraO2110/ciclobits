@@ -4,7 +4,7 @@ export const data = valor => valor ? valor.slice(0, 10).split('-').reverse().joi
 export const dia = valor => Date.parse(valor) / 86400000
 export const dataISO = valor => new Date(valor * 86400000).toISOString().slice(0, 10)
 export const rotulo = valor => ({
-  pendente: 'Pendente', em_producao: 'Em andamento', atendido: 'Entregue', cancelado: 'Cancelado',
+  aceito: 'Aceito', pendente: 'Pendente', em_producao: 'Em andamento', atendido: 'Entregue', cancelado: 'Cancelado',
   planejada: 'Planejada', liberada: 'Planejada', concluida: 'Concluída', cancelada: 'Cancelada',
   atrasada: 'Atrasada', suficiente: 'Suficiente', abaixo_do_minimo: 'Abaixo do mínimo',
   falta: 'Falta', falta_material: 'Falta material', atendivel: 'Atendível',

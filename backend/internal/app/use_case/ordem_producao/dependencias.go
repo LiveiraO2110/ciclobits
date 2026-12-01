@@ -24,8 +24,9 @@ type apontamentoRepositorio interface {
 	RegistrarComOrdens(apontamento model.Apontamento, ordens ...model.OrdemProducao) error
 }
 
-type pedidoBuscador interface {
+type pedidoRepositorio interface {
 	BuscarPorNumero(numero string) (model.Pedido, error)
+	AtualizarStatus(numero, status string) error
 }
 
 type produtoBuscador interface {

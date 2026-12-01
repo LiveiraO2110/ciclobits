@@ -16,8 +16,10 @@ func NewListarPedidos(
 	return &ListarPedidos{cenario: cenario}
 }
 
-// Listar filtra pelos status informados (vazio = todos). Status fora do domínio = 400.
-func (l *ListarPedidos) Listar(status []string) ([]entity.PedidoDetalheEntity, error) {
+// Listar filtra pelos status informados (vazio = todos) e, se atendivel != nil, pela situação
+// de materiais: true = materiais atendivel; false = falta_material. Pedidos encerrados não têm
+// situação de materiais e ficam de fora quando atendivel é informado. Status fora do domínio = 400.
+func (l *ListarPedidos) Listar(status []string, atendivel *bool) ([]entity.PedidoDetalheEntity, error) {
 	filtro := map[string]bool{}
 	for _, s := range status {
 		if !statusPedidoValido(s) {
@@ -36,7 +38,11 @@ func (l *ListarPedidos) Listar(status []string) ([]entity.PedidoDetalheEntity, e
 		if len(filtro) > 0 && !filtro[p.Status] {
 			continue
 		}
-		pedidos = append(pedidos, detalhar(cen, p))
+		d := detalhar(cen, p)
+		if atendivel != nil && (d.Materiais == nil || (*d.Materiais == entity.MateriaisAtendivel) != *atendivel) {
+			continue
+		}
+		pedidos = append(pedidos, d)
 	}
 	sort.SliceStable(pedidos, func(i, j int) bool {
 		a, b := pedidos[i], pedidos[j]

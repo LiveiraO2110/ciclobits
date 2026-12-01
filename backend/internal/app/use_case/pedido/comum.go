@@ -11,7 +11,7 @@ import (
 // statusPedidoValido: domínio de StatusPedido.
 func statusPedidoValido(s string) bool {
 	switch s {
-	case model.PedidoPendente, model.PedidoEmProducao, model.PedidoAtendido, model.PedidoCancelado:
+	case model.PedidoAceito, model.PedidoPendente, model.PedidoEmProducao, model.PedidoAtendido, model.PedidoCancelado:
 		return true
 	}
 	return false
@@ -19,7 +19,7 @@ func statusPedidoValido(s string) bool {
 
 func erroStatusInvalido(s string) error {
 	return erro.RequisicaoInvalida("STATUS_INVALIDO", "Status de pedido inválido: "+s+".",
-		erro.Detalhe{Campo: "status", Mensagem: "use pendente, em_producao, atendido ou cancelado"})
+		erro.Detalhe{Campo: "status", Mensagem: "use aceito, pendente, em_producao, atendido ou cancelado"})
 }
 
 // detalhar monta o PedidoDetalhe a partir do cenário (produção, prazo, materiais e ordens).

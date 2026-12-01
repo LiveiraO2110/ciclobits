@@ -112,6 +112,7 @@ Regras de negócio centrais:
 - Saldo livre = `quantidade_disponivel` − `quantidade_reservada`.
 - Qtd. a produzir de um pedido = `quantidade` − Σ `quantidade_produzida` das ordens vinculadas.
 - Reserva de estoque: atende primeiro o pedido com `data_entrega` mais próxima.
+- Ciclo do pedido: nasce `aceito` (sem ordem) → `pendente` ao criar a 1ª ordem vinculada → `em_producao` no 1º apontamento de ordem vinculada; as transições automáticas só avançam. `GET /pedidos?atendivel=true|false` filtra por `materiais`.
 - "Atrasada" não é status persistido: é calculado (`data_fim_prevista` < data de referência e ordem não concluída/cancelada).
 
 ## Pontos de atenção
