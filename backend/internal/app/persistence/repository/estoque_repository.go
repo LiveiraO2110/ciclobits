@@ -45,6 +45,30 @@ func (r *EstoqueRepository) Listar() (
 	return estoque, err
 }
 
+// BuscarPorMaterial retorna o estoque de um material (com o Material carregado).
+// Retorna gorm.ErrRecordNotFound se o material não tiver registro de estoque.
+func (r *EstoqueRepository) BuscarPorMaterial(codigo string) (model.Estoque, error) {
+	var estoque model.Estoque
+	err := r.db.
+		Preload("Material").
+		Where("material_codigo = ?", codigo).
+		First(&estoque).Error
+	return estoque, err
+}
+
+// Salvar grava as quantidades e a data de atualização de um registro de estoque.
+func (r *EstoqueRepository) Salvar(estoque model.Estoque) error {
+	return r.db.
+		Model(&model.Estoque{}).
+		Where("id = ?", estoque.ID).
+		Updates(map[string]any{
+			"quantidade_disponivel": estoque.QuantidadeDisponivel,
+			"quantidade_reservada":  estoque.QuantidadeReservada,
+			"estoque_minimo":        estoque.EstoqueMinimo,
+			"data_atualizacao":      estoque.DataAtualizacao,
+		}).Error
+}
+
 // BuscarPorMateriais retorna o estoque dos materiais informados.
 func (r *EstoqueRepository) BuscarPorMateriais(codigos []string) (
 	[]model.Estoque,
