@@ -142,6 +142,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Produto'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
 
   /produtos/{codigo}:
     parameters:
@@ -166,7 +168,9 @@ paths:
     get:
       tags: [Produtos]
       summary: Estrutura do produto (lista de materiais)
-      description: Componentes por unidade, saldo em estoque e em quais outros produtos cada material também é usado.
+      description: |
+        Componentes por unidade, saldo em estoque e em quais outros produtos cada material também é usado.
+        Produto sem estrutura cadastrada responde 200 com `componentes` vazio; produto inexistente responde 404.
       operationId: obterEstruturaProduto
       responses:
         '200':
@@ -231,6 +235,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Material'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
 
   /estoque:
     get:
