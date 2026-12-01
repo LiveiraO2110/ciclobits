@@ -135,6 +135,11 @@ func (c *Cenario) QuantidadeAProduzir(p entity.PedidoEntity) int {
 	return max(int(p.Quantidade)-c.produzidoPorPedido[p.Numero], 0)
 }
 
+// QuantidadeProduzida = Σ quantidade_produzida das ordens vinculadas ao pedido.
+func (c *Cenario) QuantidadeProduzida(numero string) int {
+	return c.produzidoPorPedido[numero]
+}
+
 // FaltasDoPedido retorna os materiais que faltam para o pedido, após a reserva por prazo.
 func (c *Cenario) FaltasDoPedido(numero string) []Falta {
 	return c.faltas[chaveDemanda("pedido", numero)]
