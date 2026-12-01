@@ -9,13 +9,13 @@ import (
 
 // ListarOrdens lista as ordens de produção, ordenadas por linha e sequência (GET /ordens-producao).
 type ListarOrdens struct {
-	repo    *repository.OrdemProducaoRepository
-	cenario *regras.CarregadorCenario
+	repo    ordemRepositorio
+	cenario carregadorCenario
 }
 
 func NewListarOrdens(
-	repo *repository.OrdemProducaoRepository,
-	cenario *regras.CarregadorCenario,
+	repo ordemRepositorio,
+	cenario carregadorCenario,
 ) *ListarOrdens {
 	return &ListarOrdens{repo: repo, cenario: cenario}
 }

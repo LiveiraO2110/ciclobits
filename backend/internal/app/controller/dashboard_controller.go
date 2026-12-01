@@ -1,19 +1,24 @@
 package controller
 
 import (
+	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
-	usecase "ciclobits/internal/app/use_case/dashboard"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
+// dashboardObtentor é a interface (lado consumidor) do use case usado pelo controller.
+type dashboardObtentor interface {
+	Obter() (entity.DashboardEntity, error)
+}
+
 type DashboardController struct {
-	obter *usecase.ObterDashboard
+	obter dashboardObtentor
 }
 
 func NewDashboardController(
-	obter *usecase.ObterDashboard,
+	obter dashboardObtentor,
 ) *DashboardController {
 	return &DashboardController{obter: obter}
 }

@@ -2,25 +2,42 @@ package controller
 
 import (
 	"ciclobits/internal/app/dto"
+	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
-	usecase "ciclobits/internal/app/use_case/produto"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
+// Interfaces (lado consumidor) dos use cases usados pelo controller.
+type produtosListador interface {
+	Listar() ([]entity.ProdutoEntity, error)
+}
+
+type produtoBuscador interface {
+	Buscar(codigo string) (entity.ProdutoEntity, error)
+}
+
+type estruturaObtentor interface {
+	ObterEstrturaProduto(codigo string) (entity.EstruturaProdutoEntity, error)
+}
+
+type producaoSimulador interface {
+	Simular(codigoProduto string, quantidade int) (entity.SimulacaoEntity, error)
+}
+
 type ProdutoController struct {
-	listar           *usecase.ListarProdutos
-	buscar_codigo    *usecase.BuscarPorCodigo
-	buscar_estrutura *usecase.ObterEstruturaProduto
-	simular          *usecase.SimularProducao
+	listar           produtosListador
+	buscar_codigo    produtoBuscador
+	buscar_estrutura estruturaObtentor
+	simular          producaoSimulador
 }
 
 func NewProdutoController(
-	listar *usecase.ListarProdutos,
-	buscar_codigo *usecase.BuscarPorCodigo,
-	simular *usecase.SimularProducao,
-	buscar_estrutura *usecase.ObterEstruturaProduto,
+	listar produtosListador,
+	buscar_codigo produtoBuscador,
+	simular producaoSimulador,
+	buscar_estrutura estruturaObtentor,
 ) *ProdutoController {
 	return &ProdutoController{
 		listar:           listar,

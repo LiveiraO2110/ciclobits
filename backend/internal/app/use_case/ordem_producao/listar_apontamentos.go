@@ -3,18 +3,17 @@ package usecase
 import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
-	"ciclobits/internal/app/persistence/repository"
 )
 
 // ListarApontamentos lista os apontamentos de uma ordem, do mais antigo ao mais recente (GET /ordens-producao/{numero}/apontamentos).
 type ListarApontamentos struct {
-	repo      *repository.ApontamentoRepository
-	ordemRepo *repository.OrdemProducaoRepository
+	repo      apontamentoRepositorio
+	ordemRepo ordemRepositorio
 }
 
 func NewListarApontamentos(
-	repo *repository.ApontamentoRepository,
-	ordemRepo *repository.OrdemProducaoRepository,
+	repo apontamentoRepositorio,
+	ordemRepo ordemRepositorio,
 ) *ListarApontamentos {
 	return &ListarApontamentos{repo: repo, ordemRepo: ordemRepo}
 }

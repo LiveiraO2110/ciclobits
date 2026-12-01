@@ -3,7 +3,6 @@ package usecase
 import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
-	"ciclobits/internal/app/persistence/repository"
 	"errors"
 
 	"gorm.io/gorm"
@@ -11,11 +10,11 @@ import (
 
 // ObterEstruturaProduto retorna a estrutura (BOM) de um produto (GET /produtos/{codigo}/estrutura).
 type ObterEstruturaProduto struct {
-	estruturaRepo *repository.EstruturaProdutoRepository
+	estruturaRepo estruturaBuscador
 }
 
 func NewObterEstruturaProduto(
-	estruturaRepo *repository.EstruturaProdutoRepository,
+	estruturaRepo estruturaBuscador,
 ) *ObterEstruturaProduto {
 	return &ObterEstruturaProduto{estruturaRepo: estruturaRepo}
 }

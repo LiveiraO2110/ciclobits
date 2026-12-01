@@ -4,20 +4,19 @@ import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
 	"ciclobits/internal/app/persistence/model"
-	"ciclobits/internal/app/persistence/repository"
 	"ciclobits/internal/app/use_case/regras"
 	"fmt"
 )
 
 // ObterDashboard monta a visão geral do PCP: KPIs, alertas e carga das linhas (GET /dashboard).
 type ObterDashboard struct {
-	linhaRepo *repository.LinhaProducaoRepository
-	cenario   *regras.CarregadorCenario
+	linhaRepo linhaListador
+	cenario   carregadorCenario
 }
 
 func NewObterDashboard(
-	linhaRepo *repository.LinhaProducaoRepository,
-	cenario *regras.CarregadorCenario,
+	linhaRepo linhaListador,
+	cenario carregadorCenario,
 ) *ObterDashboard {
 	return &ObterDashboard{linhaRepo: linhaRepo, cenario: cenario}
 }

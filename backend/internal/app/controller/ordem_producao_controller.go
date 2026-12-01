@@ -2,6 +2,7 @@ package controller
 
 import (
 	"ciclobits/internal/app/dto"
+	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/erro"
 	"ciclobits/internal/app/persistence/mapper"
 	"ciclobits/internal/app/persistence/repository"
@@ -13,22 +14,47 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// Interfaces (lado consumidor) dos use cases usados pelo controller.
+type ordensListador interface {
+	Listar(filtro repository.FiltroOrdens) ([]entity.OrdemProducaoEntity, error)
+}
+
+type ordemCriador interface {
+	Criar(nova usecase.NovaOrdem) (entity.OrdemProducaoEntity, error)
+}
+
+type ordemObtentor interface {
+	Obter(numero string) (entity.OrdemProducaoEntity, error)
+}
+
+type ordemEditor interface {
+	Editar(numero string, alt usecase.AlteracaoOrdem) (entity.OrdemProducaoEntity, error)
+}
+
+type apontamentosListador interface {
+	Listar(numero string) ([]entity.ApontamentoEntity, error)
+}
+
+type apontamentoRegistrador interface {
+	Registrar(numero string, novo usecase.NovoApontamento) (entity.OrdemProducaoEntity, error)
+}
+
 type OrdemProducaoController struct {
-	listar                *usecase.ListarOrdens
-	criar                 *usecase.CriarOrdem
-	obter                 *usecase.ObterOrdem
-	editar                *usecase.EditarOrdem
-	listar_apontamentos   *usecase.ListarApontamentos
-	registrar_apontamento *usecase.RegistrarApontamento
+	listar                ordensListador
+	criar                 ordemCriador
+	obter                 ordemObtentor
+	editar                ordemEditor
+	listar_apontamentos   apontamentosListador
+	registrar_apontamento apontamentoRegistrador
 }
 
 func NewOrdemProducaoController(
-	listar *usecase.ListarOrdens,
-	criar *usecase.CriarOrdem,
-	obter *usecase.ObterOrdem,
-	editar *usecase.EditarOrdem,
-	listar_apontamentos *usecase.ListarApontamentos,
-	registrar_apontamento *usecase.RegistrarApontamento,
+	listar ordensListador,
+	criar ordemCriador,
+	obter ordemObtentor,
+	editar ordemEditor,
+	listar_apontamentos apontamentosListador,
+	registrar_apontamento apontamentoRegistrador,
 ) *OrdemProducaoController {
 	return &OrdemProducaoController{listar: listar, criar: criar, obter: obter, editar: editar, listar_apontamentos: listar_apontamentos, registrar_apontamento: registrar_apontamento}
 }

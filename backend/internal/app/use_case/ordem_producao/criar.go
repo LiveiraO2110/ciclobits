@@ -4,7 +4,6 @@ import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/erro"
 	"ciclobits/internal/app/persistence/model"
-	"ciclobits/internal/app/persistence/repository"
 	"ciclobits/internal/app/use_case/regras"
 	"errors"
 	"fmt"
@@ -15,19 +14,19 @@ import (
 
 // CriarOrdem cria uma ordem de produção (POST /ordens-producao).
 type CriarOrdem struct {
-	repo        *repository.OrdemProducaoRepository
-	pedidoRepo  *repository.PedidoRepository
-	produtoRepo *repository.ProdutoRepository
-	linhaRepo   *repository.LinhaProducaoRepository
-	cenario     *regras.CarregadorCenario
+	repo        ordemRepositorio
+	pedidoRepo  pedidoBuscador
+	produtoRepo produtoBuscador
+	linhaRepo   linhaBuscador
+	cenario     carregadorCenario
 }
 
 func NewCriarOrdem(
-	repo *repository.OrdemProducaoRepository,
-	pedidoRepo *repository.PedidoRepository,
-	produtoRepo *repository.ProdutoRepository,
-	linhaRepo *repository.LinhaProducaoRepository,
-	cenario *regras.CarregadorCenario,
+	repo ordemRepositorio,
+	pedidoRepo pedidoBuscador,
+	produtoRepo produtoBuscador,
+	linhaRepo linhaBuscador,
+	cenario carregadorCenario,
 ) *CriarOrdem {
 	return &CriarOrdem{repo: repo, pedidoRepo: pedidoRepo, produtoRepo: produtoRepo, linhaRepo: linhaRepo, cenario: cenario}
 }

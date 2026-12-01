@@ -2,19 +2,24 @@ package controller
 
 import (
 	"ciclobits/internal/app/dto"
+	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
-	usecase "ciclobits/internal/app/use_case/material"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
+// materiaisListador é a interface (lado consumidor) do use case usado pelo controller.
+type materiaisListador interface {
+	Listar() ([]entity.MaterialEntity, error)
+}
+
 type MaterialController struct {
-	listar *usecase.ListarMateriais
+	listar materiaisListador
 }
 
 func NewMaterialController(
-	listar *usecase.ListarMateriais,
+	listar materiaisListador,
 ) *MaterialController {
 	return &MaterialController{listar: listar}
 }

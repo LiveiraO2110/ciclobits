@@ -3,21 +3,20 @@ package usecase
 import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
-	"ciclobits/internal/app/persistence/repository"
 	"ciclobits/internal/app/use_case/regras"
 )
 
 // ListarLinhas lista as linhas de produção com carga, etapas e ordens (GET /linhas-producao).
 type ListarLinhas struct {
-	repo        *repository.LinhaProducaoRepository
-	recursoRepo *repository.RecursoRepository
-	cenario     *regras.CarregadorCenario
+	repo        linhaRepositorio
+	recursoRepo recursoPorLinha
+	cenario     carregadorCenario
 }
 
 func NewListarLinhas(
-	repo *repository.LinhaProducaoRepository,
-	recursoRepo *repository.RecursoRepository,
-	cenario *regras.CarregadorCenario,
+	repo linhaRepositorio,
+	recursoRepo recursoPorLinha,
+	cenario carregadorCenario,
 ) *ListarLinhas {
 	return &ListarLinhas{repo: repo, recursoRepo: recursoRepo, cenario: cenario}
 }
@@ -45,7 +44,7 @@ func (l *ListarLinhas) Listar() ([]entity.LinhaDetalheEntity, error) {
 
 func montarDetalhe(
 	linha entity.LinhaProducaoEntity,
-	recursoRepo *repository.RecursoRepository,
+	recursoRepo recursoPorLinha,
 	cen *regras.Cenario,
 ) (entity.LinhaDetalheEntity, error) {
 	recursosModel, err := recursoRepo.ListarPorLinha(linha.Codigo)
