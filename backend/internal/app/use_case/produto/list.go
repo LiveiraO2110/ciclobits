@@ -3,14 +3,13 @@ package usecase
 import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
-	"ciclobits/internal/app/persistence/repository"
 )
 
 type ListarProdutos struct {
-	repo *repository.ProdutoRepository
+	repo produtoListador
 }
 
-func NewListarProdutos(repo *repository.ProdutoRepository) *ListarProdutos {
+func NewListarProdutos(repo produtoListador) *ListarProdutos {
 	return &ListarProdutos{repo: repo}
 }
 

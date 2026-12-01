@@ -4,7 +4,6 @@ import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/erro"
 	"ciclobits/internal/app/persistence/model"
-	"ciclobits/internal/app/persistence/repository"
 	"ciclobits/internal/app/use_case/regras"
 	"errors"
 	"fmt"
@@ -14,7 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func buscarOrdem(repo *repository.OrdemProducaoRepository, numero string) (model.OrdemProducao, error) {
+func buscarOrdem(repo ordemRepositorio, numero string) (model.OrdemProducao, error) {
 	ordem, err := repo.BuscarPorNumero(numero)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return model.OrdemProducao{}, erro.NaoEncontrado("ORDEM_NAO_ENCONTRADA", "Ordem de produção "+numero+" não encontrada.")
@@ -23,7 +22,7 @@ func buscarOrdem(repo *repository.OrdemProducaoRepository, numero string) (model
 }
 
 // ordemCalculada recarrega o cenário e devolve a ordem com atrasada, dias_de_folga e aviso_material.
-func ordemCalculada(cenario *regras.CarregadorCenario, numero string) (entity.OrdemProducaoEntity, error) {
+func ordemCalculada(cenario carregadorCenario, numero string) (entity.OrdemProducaoEntity, error) {
 	cen, err := cenario.Carregar()
 	if err != nil {
 		return entity.OrdemProducaoEntity{}, err

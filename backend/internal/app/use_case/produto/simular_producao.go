@@ -4,7 +4,6 @@ import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/erro"
 	"ciclobits/internal/app/persistence/mapper"
-	"ciclobits/internal/app/persistence/repository"
 	"ciclobits/internal/app/use_case/regras"
 	"errors"
 
@@ -13,15 +12,15 @@ import (
 
 // SimularProducao calcula o material necessário para uma quantidade e compara com o saldo livre, sem alterar dados (POST /produtos/{codigo}/simulacao).
 type SimularProducao struct {
-	produtoRepo   *repository.ProdutoRepository
-	estruturaRepo *repository.EstruturaProdutoRepository
-	estoqueRepo   *repository.EstoqueRepository
+	produtoRepo   produtoBuscador
+	estruturaRepo estruturaBuscador
+	estoqueRepo   estoqueBuscador
 }
 
 func NewSimularProducao(
-	produtoRepo *repository.ProdutoRepository,
-	estruturaRepo *repository.EstruturaProdutoRepository,
-	estoqueRepo *repository.EstoqueRepository,
+	produtoRepo produtoBuscador,
+	estruturaRepo estruturaBuscador,
+	estoqueRepo estoqueBuscador,
 ) *SimularProducao {
 	return &SimularProducao{produtoRepo: produtoRepo, estruturaRepo: estruturaRepo, estoqueRepo: estoqueRepo}
 }

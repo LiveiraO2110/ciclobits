@@ -3,17 +3,16 @@ package usecase
 import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
-	"ciclobits/internal/app/persistence/repository"
 	"errors"
 
 	"gorm.io/gorm"
 )
 
 type BuscarPorCodigo struct {
-	repo *repository.ProdutoRepository
+	repo produtoBuscador
 }
 
-func NewBuscarPorCodigo(repo *repository.ProdutoRepository) *BuscarPorCodigo {
+func NewBuscarPorCodigo(repo produtoBuscador) *BuscarPorCodigo {
 	return &BuscarPorCodigo{repo: repo}
 }
 

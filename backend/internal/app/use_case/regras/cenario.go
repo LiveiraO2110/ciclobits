@@ -27,19 +27,36 @@ type Cenario struct {
 	faltas             map[string][]Falta // chave: chaveDemanda(...)
 }
 
+// Interfaces mínimas dos repositórios usados pelo carregador (permitem mocks nos testes).
+type pedidoRepositorio interface {
+	Listar() ([]model.Pedido, error)
+}
+
+type ordemRepositorio interface {
+	Listar(filtro repository.FiltroOrdens) ([]model.OrdemProducao, error)
+}
+
+type estruturaRepositorio interface {
+	Listar() ([]model.EstruturaProduto, error)
+}
+
+type estoqueRepositorio interface {
+	Listar() ([]model.Estoque, error)
+}
+
 // CarregadorCenario lê do banco os dados necessários para montar o Cenario.
 type CarregadorCenario struct {
-	pedidoRepo    *repository.PedidoRepository
-	ordemRepo     *repository.OrdemProducaoRepository
-	estruturaRepo *repository.EstruturaProdutoRepository
-	estoqueRepo   *repository.EstoqueRepository
+	pedidoRepo    pedidoRepositorio
+	ordemRepo     ordemRepositorio
+	estruturaRepo estruturaRepositorio
+	estoqueRepo   estoqueRepositorio
 }
 
 func NewCarregadorCenario(
-	pedidoRepo *repository.PedidoRepository,
-	ordemRepo *repository.OrdemProducaoRepository,
-	estruturaRepo *repository.EstruturaProdutoRepository,
-	estoqueRepo *repository.EstoqueRepository,
+	pedidoRepo pedidoRepositorio,
+	ordemRepo ordemRepositorio,
+	estruturaRepo estruturaRepositorio,
+	estoqueRepo estoqueRepositorio,
 ) *CarregadorCenario {
 	return &CarregadorCenario{pedidoRepo: pedidoRepo, ordemRepo: ordemRepo, estruturaRepo: estruturaRepo, estoqueRepo: estoqueRepo}
 }
@@ -62,8 +79,20 @@ func (c *CarregadorCenario) Carregar() (*Cenario, error) {
 		return nil, err
 	}
 
+	return MontarCenario(DataReferencia(), pedidosModel, ordensModel, estruturasModel, estoqueModel), nil
+}
+
+// MontarCenario calcula o Cenario a partir dos dados já carregados: reserva o saldo
+// livre por prazo e preenche atrasada, dias_de_folga e aviso_material das ordens.
+func MontarCenario(
+	referencia time.Time,
+	pedidosModel []model.Pedido,
+	ordensModel []model.OrdemProducao,
+	estruturasModel []model.EstruturaProduto,
+	estoqueModel []model.Estoque,
+) *Cenario {
 	cen := &Cenario{
-		Referencia:         DataReferencia(),
+		Referencia:         referencia,
 		produzidoPorPedido: map[string]int{},
 	}
 	for _, m := range pedidosModel {
@@ -93,7 +122,7 @@ func (c *CarregadorCenario) Carregar() (*Cenario, error) {
 	for i := range cen.Ordens {
 		cen.calcularOrdem(&cen.Ordens[i])
 	}
-	return cen, nil
+	return cen
 }
 
 // PedidoAberto: pedido que ainda pode precisar de produção.

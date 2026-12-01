@@ -3,17 +3,16 @@ package usecase
 import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
-	"ciclobits/internal/app/persistence/repository"
 	"errors"
 )
 
 // ListarMateriais lista os materiais (GET /materiais).
 type ListarMateriais struct {
-	repo *repository.MaterialRepository
+	repo materialRepositorio
 }
 
 func NewListarMateriais(
-	repo *repository.MaterialRepository,
+	repo materialRepositorio,
 ) *ListarMateriais {
 	return &ListarMateriais{repo: repo}
 }

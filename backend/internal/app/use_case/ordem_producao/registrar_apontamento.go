@@ -4,7 +4,6 @@ import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/erro"
 	"ciclobits/internal/app/persistence/model"
-	"ciclobits/internal/app/persistence/repository"
 	"ciclobits/internal/app/use_case/regras"
 	"fmt"
 	"math"
@@ -13,15 +12,15 @@ import (
 
 // RegistrarApontamento registra um apontamento de produção em uma ordem (POST /ordens-producao/{numero}/apontamentos).
 type RegistrarApontamento struct {
-	repo      *repository.ApontamentoRepository
-	ordemRepo *repository.OrdemProducaoRepository
-	cenario   *regras.CarregadorCenario
+	repo      apontamentoRepositorio
+	ordemRepo ordemRepositorio
+	cenario   carregadorCenario
 }
 
 func NewRegistrarApontamento(
-	repo *repository.ApontamentoRepository,
-	ordemRepo *repository.OrdemProducaoRepository,
-	cenario *regras.CarregadorCenario,
+	repo apontamentoRepositorio,
+	ordemRepo ordemRepositorio,
+	cenario carregadorCenario,
 ) *RegistrarApontamento {
 	return &RegistrarApontamento{repo: repo, ordemRepo: ordemRepo, cenario: cenario}
 }

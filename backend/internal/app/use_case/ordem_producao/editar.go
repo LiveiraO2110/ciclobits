@@ -4,7 +4,6 @@ import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/erro"
 	"ciclobits/internal/app/persistence/model"
-	"ciclobits/internal/app/persistence/repository"
 	"ciclobits/internal/app/use_case/regras"
 	"errors"
 	"time"
@@ -14,15 +13,15 @@ import (
 
 // EditarOrdem edita a programação de uma ordem de produção (PATCH /ordens-producao/{numero}).
 type EditarOrdem struct {
-	repo      *repository.OrdemProducaoRepository
-	linhaRepo *repository.LinhaProducaoRepository
-	cenario   *regras.CarregadorCenario
+	repo      ordemRepositorio
+	linhaRepo linhaBuscador
+	cenario   carregadorCenario
 }
 
 func NewEditarOrdem(
-	repo *repository.OrdemProducaoRepository,
-	linhaRepo *repository.LinhaProducaoRepository,
-	cenario *regras.CarregadorCenario,
+	repo ordemRepositorio,
+	linhaRepo linhaBuscador,
+	cenario carregadorCenario,
 ) *EditarOrdem {
 	return &EditarOrdem{repo: repo, linhaRepo: linhaRepo, cenario: cenario}
 }

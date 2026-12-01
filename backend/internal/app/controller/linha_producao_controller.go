@@ -2,21 +2,30 @@ package controller
 
 import (
 	"ciclobits/internal/app/dto"
+	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/persistence/mapper"
-	usecase "ciclobits/internal/app/use_case/linha_producao"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
+// Interfaces (lado consumidor) dos use cases usados pelo controller.
+type linhasListador interface {
+	Listar() ([]entity.LinhaDetalheEntity, error)
+}
+
+type linhaObtentor interface {
+	Obter(codigo string) (entity.LinhaDetalheEntity, error)
+}
+
 type LinhaProducaoController struct {
-	listar *usecase.ListarLinhas
-	obter  *usecase.ObterLinha
+	listar linhasListador
+	obter  linhaObtentor
 }
 
 func NewLinhaProducaoController(
-	listar *usecase.ListarLinhas,
-	obter *usecase.ObterLinha,
+	listar linhasListador,
+	obter linhaObtentor,
 ) *LinhaProducaoController {
 	return &LinhaProducaoController{listar: listar, obter: obter}
 }

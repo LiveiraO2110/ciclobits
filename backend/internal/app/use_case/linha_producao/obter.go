@@ -4,8 +4,6 @@ import (
 	"ciclobits/internal/app/entity"
 	"ciclobits/internal/app/erro"
 	"ciclobits/internal/app/persistence/mapper"
-	"ciclobits/internal/app/persistence/repository"
-	"ciclobits/internal/app/use_case/regras"
 	"errors"
 
 	"gorm.io/gorm"
@@ -13,15 +11,15 @@ import (
 
 // ObterLinha busca uma linha de produção pelo código, com carga, etapas e ordens (GET /linhas-producao/{codigo}).
 type ObterLinha struct {
-	repo        *repository.LinhaProducaoRepository
-	recursoRepo *repository.RecursoRepository
-	cenario     *regras.CarregadorCenario
+	repo        linhaRepositorio
+	recursoRepo recursoPorLinha
+	cenario     carregadorCenario
 }
 
 func NewObterLinha(
-	repo *repository.LinhaProducaoRepository,
-	recursoRepo *repository.RecursoRepository,
-	cenario *regras.CarregadorCenario,
+	repo linhaRepositorio,
+	recursoRepo recursoPorLinha,
+	cenario carregadorCenario,
 ) *ObterLinha {
 	return &ObterLinha{repo: repo, recursoRepo: recursoRepo, cenario: cenario}
 }
