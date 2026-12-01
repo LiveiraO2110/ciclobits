@@ -45,3 +45,18 @@ func ToPedidoDTO(p entity.PedidoEntity) dto.PedidoDTO {
 		Status:           p.Status,
 	}
 }
+
+func ToPedidoDetalheDTO(p entity.PedidoDetalheEntity) dto.PedidoDetalheDTO {
+	ordens := make([]dto.ResumoOrdemDTO, 0, len(p.Ordens))
+	for _, o := range p.Ordens {
+		ordens = append(ordens, dto.ResumoOrdemDTO{Numero: o.Numero, Status: o.Status, Atrasada: o.Atrasada})
+	}
+	return dto.PedidoDetalheDTO{
+		PedidoDTO:           ToPedidoDTO(p.PedidoEntity),
+		QuantidadeProduzida: p.QuantidadeProduzida,
+		QuantidadeAProduzir: p.QuantidadeAProduzir,
+		DiasParaEntrega:     p.DiasParaEntrega,
+		Materiais:           p.Materiais,
+		Ordens:              ordens,
+	}
+}

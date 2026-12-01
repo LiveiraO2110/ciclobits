@@ -26,6 +26,9 @@ func InitRoutes(app *bootstrap.App, r *gin.Engine) {
 	api.GET("/materiais", app.Material.Controller.Listar)
 
 	// --- Pedidos --- //
+	api.GET("/pedidos", app.Pedido.Controller.Listar)
+	api.POST("/pedidos", app.Pedido.Controller.Criar)
+	api.GET("/pedidos/:numero", app.Pedido.Controller.Obter)
 
 	// --- Estoque --- //
 	api.GET("/estoque", app.Estoque.Controller.Listar)

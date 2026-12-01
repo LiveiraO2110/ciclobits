@@ -14,3 +14,22 @@ type PedidoDTO struct {
 	Prioridade       string `json:"prioridade"`
 	Status           string `json:"status"`
 }
+
+// ResumoOrdemDTO corresponde ao schema ResumoOrdem.
+type ResumoOrdemDTO struct {
+	Numero   string `json:"numero"`
+	Status   string `json:"status"`
+	Atrasada bool   `json:"atrasada"`
+}
+
+// PedidoDetalheDTO corresponde ao schema PedidoDetalhe completo: a parte
+// persistida (PedidoDTO, achatada no JSON) mais os campos calculados.
+// `materiais` é omitido para pedidos atendidos ou cancelados.
+type PedidoDetalheDTO struct {
+	PedidoDTO
+	QuantidadeProduzida int              `json:"quantidade_produzida"`
+	QuantidadeAProduzir int              `json:"quantidade_a_produzir"`
+	DiasParaEntrega     int              `json:"dias_para_entrega"`
+	Materiais           *string          `json:"materiais,omitempty"`
+	Ordens              []ResumoOrdemDTO `json:"ordens"`
+}
