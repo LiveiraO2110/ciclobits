@@ -56,7 +56,9 @@ paths:
     get:
       tags: [Pedidos]
       summary: Lista pedidos
-      description: Ordenados por `data_entrega` crescente.
+      description: |
+        Ordenados por `data_entrega` crescente (empate pelo `numero`).
+        `status` fora de `StatusPedido` responde 400 (código `STATUS_INVALIDO`).
       operationId: listarPedidos
       parameters:
         - name: status
@@ -77,9 +79,15 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PedidoDetalhe'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
     post:
       tags: [Pedidos]
       summary: Cria um pedido
+      description: |
+        O pedido é sempre criado com status `pendente`. Erros de regra de negócio (422):
+        `PEDIDO_STATUS_INICIAL_INVALIDO` (status informado diferente de `pendente`),
+        `PRODUTO_INEXISTENTE`, `PRODUTO_INATIVO` e `DATAS_INVALIDAS` (`data_entrega` < `data_pedido`).
       operationId: criarPedido
       requestBody:
         required: true
@@ -921,6 +929,9 @@ components:
           allOf:
             - $ref: '#/components/schemas/StatusPedido'
           default: pendente
+          description: |
+            Opcional. Só `pendente` é aceito na criação: outro valor válido de `StatusPedido`
+            responde 422 (`PEDIDO_STATUS_INICIAL_INVALIDO`); valor fora do domínio responde 400.
     ResumoOrdem:
       type: object
       properties:
@@ -977,6 +988,7 @@ components:
               allOf:
                 - $ref: '#/components/schemas/SituacaoPedidoMaterial'
               readOnly: true
+              description: Ausente em pedidos `atendido` ou `cancelado`.
             ordens:
               type: array
               readOnly: true
