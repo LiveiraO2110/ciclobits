@@ -59,7 +59,7 @@ Cada módulo em `bootstrap/modules/` expõe apenas o campo `Controller` e está 
 ### Estado atual da implementação
 
 - Repositories, use cases e controllers de todas as operações do contrato já existem; os não listados abaixo ainda são esqueleto (struct + construtor `NewX`, sem métodos).
-- Implementados de ponta a ponta: `/produtos` (listar, obter, estrutura, simulação), `/materiais`, `/dashboard`, `/linhas-producao/**` e `/ordens-producao/**` (inclui apontamentos). Rotas registradas em `routes.go`.
+- Implementados de ponta a ponta: `/produtos` (listar, obter, estrutura, simulação), `/materiais`, `/estoque/**`, `/dashboard`, `/linhas-producao/**` e `/ordens-producao/**` (inclui apontamentos). Rotas registradas em `routes.go`.
 - `RestaurarDados` recebe o `*gorm.DB` diretamente (sem repository), pois atua sobre todas as tabelas em uma transação.
 
 ### Peças compartilhadas
