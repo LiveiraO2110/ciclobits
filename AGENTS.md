@@ -4,7 +4,7 @@ Guia para agentes de IA (Claude Code, Codex, Copilot etc.) trabalhando neste rep
 
 ## Visão geral
 
-**Ciclobits PCP** — sistema de Planejamento e Controle da Produção para uma fábrica fictícia de bicicletas. Projeto acadêmico (Análise e Projeto de Sistemas — UNISC, 2026). Estágio inicial: boa parte dos arquivos ainda são esqueletos.
+**Ciclobits PCP** — sistema de Planejamento e Controle da Produção para uma fábrica fictícia de bicicletas. Projeto acadêmico (Análise e Projeto de Sistemas — UNISC, 2026). Backend com todas as rotas do contrato implementadas.
 
 - **Backend:** Go + Gin + GORM, banco SQLite (driver puro-Go `github.com/glebarez/sqlite`, sem CGO).
 - **Frontend:** Vue + JavaScript (pasta `frontend/` ainda vazia).
@@ -58,8 +58,7 @@ Cada módulo em `bootstrap/modules/` expõe apenas o campo `Controller` e está 
 
 ### Estado atual da implementação
 
-- Repositories, use cases e controllers de todas as operações do contrato já existem; os não listados abaixo ainda são esqueleto (struct + construtor `NewX`, sem métodos).
-- Implementados de ponta a ponta: `/produtos` (listar, obter, estrutura, simulação), `/materiais`, `/pedidos/**`, `/estoque/**`, `/dashboard`, `/necessidades/calcular`, `/linhas-producao/**`, `/ordens-producao/**` (inclui apontamentos) e `/admin/restaurar-dados`. Rotas registradas em `routes.go`.
+- Todas as operações do contrato estão implementadas de ponta a ponta (com testes unitários e de integração): `/produtos` (listar, obter, estrutura, simulação), `/materiais`, `/pedidos/**`, `/estoque/**`, `/dashboard`, `/necessidades/calcular`, `/linhas-producao/**`, `/ordens-producao/**` (inclui apontamentos) e `/admin/restaurar-dados`. Rotas registradas em `routes.go`.
 - `RestaurarDados` recebe o `*gorm.DB` diretamente (sem repository), pois atua sobre todas as tabelas em uma transação.
 
 ### Peças compartilhadas
