@@ -59,9 +59,9 @@ watch([aberta, quantidade], ([visivel, qtd], _, limpar) => {
       <v-btn variant="outlined" color="primary" @click="aberta = true">Simular quantidade</v-btn>
     </div>
     <v-table class="tabela">
-      <thead><tr><th>Código</th><th>Componente / material</th><th>Por unidade</th><th>Total p/ 1 un</th><th>Em estoque</th><th>Também usado em</th></tr></thead>
+      <thead><tr><th>Código</th><th>Componente / material</th><th>Por unidade</th><th>Em estoque</th><th>Também usado em</th></tr></thead>
       <tbody><tr v-for="c in estrutura.componentes" :key="c.material">
-        <td><strong>{{ c.material }}</strong></td><td>{{ c.descricao }}</td><td>{{ numero(c.quantidade) }} {{ unidade(c.unidade_medida) }}</td><td>{{ numero(c.total_para_1_un) }}</td><td>{{ numero(c.saldo_livre) }}</td><td><small>{{ c.tambem_usado_em?.join(' · ') || 'Exclusivo' }}</small></td>
+        <td><strong>{{ c.material }}</strong></td><td>{{ c.descricao }}</td><td>{{ numero(c.quantidade) }} {{ unidade(c.unidade_medida) }}</td><td>{{ numero(c.saldo_livre) }}</td><td><small>{{ c.tambem_usado_em?.join(' · ') || 'Exclusivo' }}</small></td>
       </tr></tbody>
     </v-table>
   </v-card>
