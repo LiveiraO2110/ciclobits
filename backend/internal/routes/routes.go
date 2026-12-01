@@ -44,5 +44,6 @@ func InitRoutes(app *bootstrap.App, r *gin.Engine) {
 	// --- Recursos --- //
 	api.GET("/recursos", app.Recurso.Controller.Listar)
 
-	// --- Adminstração --- //
+	// --- Administração --- //
+	api.POST("/admin/restaurar-dados", app.Administracao.Controller.Restaurar)
 }
