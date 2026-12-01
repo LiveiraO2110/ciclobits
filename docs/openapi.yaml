@@ -295,8 +295,17 @@ paths:
       summary: Calcula necessidades de materiais para pedidos
       description: |
         Para cada pedido informado considera a quantidade ainda a produzir, soma a necessidade por material
-        e compara com o saldo livre, reservando primeiro para o pedido de prazo mais próximo.
-        Não altera nenhum dado.
+        e compara com o saldo livre, reservando primeiro para o pedido de prazo mais próximo
+        (desempate pelo número do pedido). Não altera nenhum dado.
+
+        É uma **simulação isolada**: só os pedidos considerados nesta requisição disputam o saldo livre
+        (`quantidade_disponivel` − `quantidade_reservada`); outros pedidos e ordens para estoque não são descontados.
+
+        - `quantidade_a_produzir` = `quantidade` − Σ `quantidade_produzida` das ordens vinculadas (mínimo 0).
+        - Pedido informado já `atendido` ou `cancelado` entra no resultado com `quantidade_a_produzir` 0 e `situacao` `atendivel`.
+        - Números repetidos são considerados uma vez.
+        - `pedidos` vem ordenado por `data_entrega` (depois número); `materiais` por código e só inclui materiais
+          usados pelos pedidos com quantidade a produzir. Material sem registro de estoque tem saldo livre 0.
       operationId: calcularNecessidades
       requestBody:
         required: true
@@ -307,7 +316,9 @@ paths:
               properties:
                 pedidos:
                   type: array
-                  description: Números dos pedidos a considerar. Vazio ou ausente = todos os pedidos pendentes.
+                  description: |
+                    Números dos pedidos a considerar. Vazio ou ausente (ou corpo vazio) = todos os pedidos abertos
+                    (status `pendente` e `em_producao`).
                   items:
                     type: string
                     example: PED-0001
@@ -318,8 +329,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Necessidades'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
         '404':
-          $ref: '#/components/responses/NaoEncontrado'
+          description: Pedido informado não encontrado (`PEDIDO_NAO_ENCONTRADO`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
 
   /ordens-producao:
     get:
