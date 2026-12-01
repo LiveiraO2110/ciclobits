@@ -14,12 +14,11 @@ type Estoque struct {
 
 func NewEstoque(db *gorm.DB) *Estoque {
 	repo := repository.NewEstoqueRepository(db)
-	materialRepo := repository.NewMaterialRepository(db)
 
 	return &Estoque{
 		Controller: controller.NewEstoqueController(
 			usecase.NewListarEstoque(repo),
-			usecase.NewRegistrarEntradaEstoque(repo, materialRepo),
+			usecase.NewRegistrarEntradaEstoque(repo),
 		),
 	}
 }
