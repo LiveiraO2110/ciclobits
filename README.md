@@ -128,6 +128,8 @@ Os materiais gerados com auxílio de IA deverão ser revisados e validados pela 
 
 ## Status do projeto
 
-**Em desenvolvimento.**
+**Concluído.**
+
+## Trello: https://trello.com/invite/b/6af1bed53858df826007e97a/ATTIde37a787985074b3266c8b15d9aefdc868851974/ciclobits
 
 Projeto acadêmico desenvolvido para a disciplina de Análise e Projeto de Sistemas — UNISC, 2026.
