@@ -129,7 +129,7 @@ npm run dev                       # http://localhost:5173, encaminha /api/v1 par
 
 ## Uso de Inteligência Artificial
 
-O projeto conta com o apoio do ChatGPT (OpenAI) na elaboração da base inicial de dados fictícios, no planejamento da arquitetura e na documentação.
+O projeto conta com o apoio do ChatGPT (OpenAI) na elaboração da base inicial de dados fictícios, no planejamento da arquitetura e na documentação e Claude para a compreensão de estrutura de código e dependências em GO.
 
 Os materiais gerados com auxílio de IA deverão ser revisados e validados pela equipe antes de sua utilização no projeto.
 
@@ -137,6 +137,10 @@ Os materiais gerados com auxílio de IA deverão ser revisados e validados pela 
 
 **Concluído.**
 
-## Trello: https://trello.com/invite/b/6af1bed53858df826007e97a/ATTIde37a787985074b3266c8b15d9aefdc868851974/ciclobits
+## Trello 
+- https://trello.com/invite/b/6af1bed53858df826007e97a/ATTIde37a787985074b3266c8b15d9aefdc868851974/ciclobits
+
+## Documento de demonstração
+- https://docs.google.com/document/d/1_vNhWp3AMvA6eNpMcaIpMX6r8Sm0btYdH1a1SZtr2hE/edit?usp=sharing
 
 Projeto acadêmico desenvolvido para a disciplina de Análise e Projeto de Sistemas — UNISC, 2026.
